@@ -3,7 +3,6 @@ name: Build debug APK
 on:
   push:
     branches: [ "claude/**", main, master ]
-  pull_request:
   workflow_dispatch:
 
 concurrency:
@@ -58,5 +57,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: monikagram-debug-apk
-          path: TMessagesProj_App/build/outputs/apk/afat/debug/*.apk
+          path: "**/build/outputs/apk/**/*.apk"
+          if-no-files-found: error
           retention-days: 14
