@@ -108,6 +108,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     private static final int INDEX_PROFILE = 4;
 
     private static int indexToPosition(int index) {
+        if (index == INDEX_SETTINGS || index == INDEX_CALLS) return -1; // [MONIKA] Soạn/Tìm là nút hành động, không phải trang; Menu giữ trang Hồ sơ
         return index > 2 ? index - 1 : index;
     }
 
@@ -331,12 +332,14 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabs[INDEX_CHATS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CHATS, R.string.MainTabsChats);
         tabs[INDEX_CONTACTS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CHECKLIST, R.string.MainTabsContacts); // [MONIKA] tab Hoạt động thay Danh bạ
         tabs[INDEX_CONTACTS].setLabel(org.telegram.monika.MonikaActivityFragment.tabLabel()); // [MONIKA]
-        tabs[INDEX_SETTINGS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings);
-        tabs[INDEX_CALLS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CALLS, R.string.MainTabsCalls);
+        tabs[INDEX_SETTINGS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.COMPOSE, R.string.Settings); // [MONIKA] nút Soạn
+        tabs[INDEX_SETTINGS].setLabel(org.telegram.monika.MonikaTabs.label("compose")); // [MONIKA]
+        tabs[INDEX_CALLS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.SEARCH, R.string.MainTabsCalls); // [MONIKA] nút Tìm
+        tabs[INDEX_CALLS].setLabel(org.telegram.monika.MonikaTabs.label("search")); // [MONIKA]
         tabs[INDEX_PROFILE] = GlassTabView.createAvatar(context, resourceProvider, currentAccount, R.string.MainTabsProfile);
         tabs[INDEX_CHATS].setOnLongClickListener(this::openFoldersSelector);
         // [MONIKA] tab Hoạt động không có menu nhấn giữ của Danh bạ
-        tabs[INDEX_CALLS].setOnLongClickListener(this::openCallsSelector);
+        tabs[INDEX_PROFILE].setLabel(org.telegram.monika.MonikaTabs.label("menu")); // [MONIKA] nút Menu (ảnh đại diện, nhấn giữ đổi tài khoản)
         tabs[INDEX_PROFILE].setOnLongClickListener(this::openAccountSelector);
 
         tabsView.addTabToIgnoreClick(tabs[INDEX_CHATS]);
@@ -369,6 +372,12 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             tabsView.setViewVisible(view, true, false);
         }
         checkUi_callTabVisible(getUserConfig().showCallsTab, false);
+        tabs[INDEX_SETTINGS].setOnClickListener(v -> org.telegram.monika.MonikaTabs.openCompose(this)); // [MONIKA]
+        tabs[INDEX_CALLS].setOnClickListener(v -> { // [MONIKA] nút Tìm: về tab Chat rồi mở ô tìm kiếm
+            selectTab(POSITION_CHATS, true);
+            viewPager.scrollToPosition(POSITION_CHATS);
+            org.telegram.monika.MonikaTabs.openSearch(dialogsActivity);
+        });
 
         selectTab(viewPager.getCurrentPosition(), false);
 
@@ -1111,6 +1120,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     }
 
     private void checkUi_callTabVisible(boolean callTabsVisible, boolean animated) {
+        if (true) return; // [MONIKA] 2 slot này giờ là Soạn/Tìm, luôn hiện
         if (tabsView != null) {
             tabsView.setViewVisible(tabs[INDEX_SETTINGS], !callTabsVisible, animated);
             tabsView.setViewVisible(tabs[INDEX_CALLS], callTabsVisible, animated);
