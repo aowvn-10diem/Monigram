@@ -121,6 +121,10 @@ public class MonikaActivityFragment extends BaseFragment implements Notification
 
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
+        if (id == NotificationCenter.updateInterfaces && args.length > 0 && args[0] instanceof Integer
+                && (((Integer) args[0]) & org.telegram.messenger.MessagesController.UPDATE_MASK_READ_DIALOG_MESSAGE) == 0) {
+            return; // updateInterfaces bắn rất dày (ví dụ khi ai đó đang gõ), chỉ nạp lại khi tin cuối đổi
+        }
         reload();
     }
 
@@ -349,6 +353,7 @@ public class MonikaActivityFragment extends BaseFragment implements Notification
         }
 
         void bind(Item item) {
+            avatarDrawable.setInfo(item.dialogId, item.title, null);
             avatarDrawable.setInfo(currentAccount, item.peer);
             avatar.setForUserOrChat(item.peer, avatarDrawable);
             name.setText(item.title);
