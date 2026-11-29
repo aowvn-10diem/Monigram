@@ -52,21 +52,21 @@ jobs:
         run: sed -i 's/org\.telegram\.messenger/vn.aowvn.monikagram/g' TMessagesProj_App/google-services.json
 
       - name: Assemble debug (arm64 + armv7)
-        run: ./gradlew :TMessagesProj_App:assembleAfatDebug -Pandroid.injected.build.abi=arm64-v8a,armeabi-v7a --no-daemon --stacktrace
+        run: ./gradlew :TMessagesProj_App:assembleAfatDebug -PciAbis=arm64-v8a,armeabi-v7a --no-daemon --stacktrace
 
-      - name: Align + sign APK (debug key)
+      - name: Collect + verify APK
         run: |
           set -e
           BT="$ANDROID_HOME/build-tools/36.0.0"
-          APK=$(find . -path '*/intermediates/apk/afat/debug/app.apk' | head -1)
-          test -f "$APK"
+          APK=TMessagesProj_App/build/outputs/apk/afat/debug/app.apk
+          test -f "$APK" || { find . -name '*.apk' -size +5M; exit 1; }
           mkdir -p out
-          keytool -genkeypair -keystore out/dbg.jks -storepass android -keypass android -alias dbg -dname "CN=MonikaGram Debug" -keyalg RSA -keysize 2048 -validity 3650
-          "$BT/zipalign" -f -p 4 "$APK" out/aligned.apk
-          "$BT/apksigner" sign --ks out/dbg.jks --ks-pass pass:android --key-pass pass:android --out out/monikagram-debug.apk out/aligned.apk
+          cp "$APK" out/monikagram-debug.apk
           "$BT/apksigner" verify --verbose out/monikagram-debug.apk | head -5
-          "$BT/aapt2" dump badging out/monikagram-debug.apk | grep -E "^package|sdkVersion|targetSdk|native-code|launchable" | tee out/badging.txt
-          rm out/aligned.apk out/dbg.jks out/monikagram-debug.apk.idsig 2>/dev/null || true
+          "$BT/aapt2" dump badging out/monikagram-debug.apk | grep -iE "^package|targetSdk|native-code|testOnly|debuggable" || true
+          "$BT/aapt2" dump xmltree --file AndroidManifest.xml out/monikagram-debug.apk | grep -ic testOnly || true
+          unzip -l out/monikagram-debug.apk | grep -E 'lib/(armeabi-v7a|arm64-v8a)/libtmessages' || true
+          sha256sum out/monikagram-debug.apk
           ls -l out
 
       - uses: actions/upload-artifact@v4
