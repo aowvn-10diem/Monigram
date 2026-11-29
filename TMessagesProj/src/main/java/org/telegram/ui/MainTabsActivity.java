@@ -346,6 +346,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsView.addTabToIgnoreClick(tabs[INDEX_CONTACTS]);
         tabsView.addTabToIgnoreClick(tabs[INDEX_PROFILE]);
         tabsView.addTabToIgnoreClick(tabs[INDEX_CALLS]);
+        tabsView.addTabToIgnoreClick(tabs[INDEX_SETTINGS]); // [MONIKA] nút Soạn tự xử lý click
 
         for (int index = 0; index < tabs.length; index++) {
             final GlassTabView view = tabs[index];
@@ -926,6 +927,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     }
 
     private boolean canScrollInternal(MotionEvent ev, boolean forward) {
+        if (forward ? viewPager.getCurrentPosition() == POSITION_CONTACTS : viewPager.getCurrentPosition() == POSITION_PROFILE) return false; // [MONIKA] trang giữa Cài đặt/Cuộc gọi không còn tab, chặn vuốt vào
         final BaseFragment fragment = getCurrentVisibleFragment();
         if (fragment instanceof TabFragmentDelegate) {
             final TabFragmentDelegate delegate = (TabFragmentDelegate) fragment;
@@ -1067,6 +1069,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
     @Override
     public void onFragmentDestroy() {
+        org.telegram.monika.MonikaTabs.bindActivityTab(null); // [MONIKA]
         Bulletin.removeDelegate(this);
         Bulletin.removeDelegate(contentView);
 

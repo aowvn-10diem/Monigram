@@ -43,7 +43,7 @@ public class MonikaNeedCard extends FrameLayout implements NotificationCenter.No
         this.account = account;
 
         final int accent = Theme.getColor(Theme.key_chats_unreadCounter);
-        setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
+        setBackground(Theme.getSelectorDrawable(false));
         setPadding(dp(16), dp(10), dp(16), dp(10));
 
         ring = new Ring(context, accent);

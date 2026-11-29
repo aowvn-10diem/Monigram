@@ -36,7 +36,16 @@ public final class MonikaProgress {
 
     public static synchronized State update(int account) {
         final Set<String> now = new HashSet<>();
+        final SharedPreferences stored = prefs();
         try {
+            if (!MessagesController.getInstance(account).dialogsLoaded) {
+                // danh sách chat chưa tải xong: giữ nguyên số liệu đã lưu, không ghi đè
+                final State s = new State();
+                final boolean sameDay = stored.getInt("day" + account, 0) == today();
+                s.pending = stored.getStringSet("ids" + account, new HashSet<>()).size();
+                s.done = sameDay ? stored.getInt("done" + account, 0) : 0;
+                return s;
+            }
             for (TLRPC.Dialog d : MessagesController.getInstance(account).getAllDialogs()) {
                 if (d != null && d.unread_mentions_count > 0) {
                     now.add(String.valueOf(d.id));

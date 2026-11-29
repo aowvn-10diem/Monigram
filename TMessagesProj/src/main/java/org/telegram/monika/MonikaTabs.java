@@ -3,7 +3,6 @@ package org.telegram.monika;
 import android.os.Bundle;
 
 import org.telegram.messenger.LocaleController;
-import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ContactsActivity;
 import org.telegram.ui.DialogsActivity;
@@ -62,9 +61,6 @@ public final class MonikaTabs {
         if (dialogs == null) {
             return;
         }
-        final ActionBar bar = dialogs.getActionBar();
-        if (bar != null) {
-            bar.openSearchField(true);
-        }
+        dialogs.search("", true);
     }
 }

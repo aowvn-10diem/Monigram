@@ -20,7 +20,7 @@ Cú pháp: `@hook <đường dẫn> <số marker tối thiểu>` rồi mô tả 
 @hook TMessagesProj/src/main/res/drawable/icon_plane.xml 1                       # icon themed (monochrome) = chữ M
 
 @hook TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java 2       # thẻ Cần bạn (MonikaNeedCard) + đầu màn chỉ chữ Monigram
-@hook TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java 17       # thanh dưới: Chat, Hoạt động, Soạn, Tìm, Menu (đổi slot, nhãn, trang Hoạt động, huy hiệu, click Soạn/Tìm, indexToPosition)
+@hook TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java 20       # thanh dưới: Chat, Hoạt động, Soạn, Tìm, Menu (đổi slot, nhãn, trang Hoạt động, huy hiệu, click Soạn/Tìm, indexToPosition)
 @hook TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java 3  # setLabel() + 2 icon tĩnh COMPOSE/SEARCH
 
 ## File thêm mới (không cần marker, không xung đột khi sync)
