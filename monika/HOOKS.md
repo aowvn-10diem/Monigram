@@ -11,6 +11,9 @@ Cú pháp: `@hook <đường dẫn> <số marker tối thiểu>` rồi mô tả 
 @hook TMessagesProj/src/main/res/values/strings.xml 2        # AppName/AppNameBeta -> "Monigram"
 @hook TMessagesProj_App/build.gradle 1                       # afat abiFilters đọc property ciAbis (CI chỉ build arm64+armv7)
 @hook gradle.properties 1                                    # APP_PACKAGE = vn.aowvn.monikagram
+@hook TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java 1        # loadConfig: chatBubbles đọc từ prefs monika_chatBubbles (mặc định tắt)
+@hook TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java 2    # constructor: chọn ngôn ngữ ban đầu (Việt / Anh theo quốc gia) qua MonikaLocale
+@hook TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java 3           # thêm mục "Monigram" (id 901) mở MonikaSettingsActivity
 
 ## Hook dự kiến cho các Phase sau
 

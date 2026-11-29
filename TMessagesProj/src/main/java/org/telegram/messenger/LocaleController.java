@@ -752,6 +752,8 @@ public class LocaleController {
                 }
             }
 
+            LocaleInfo monikaInfo = org.telegram.monika.MonikaLocale.chooseInitial(this); // [MONIKA] mặc định tiếng Việt
+            if (monikaInfo != null) { currentInfo = monikaInfo; override = true; } // [MONIKA]
             applyLanguage(currentInfo, override, true, UserConfig.selectedAccount);
         } catch (Exception e) {
             FileLog.e(e);
