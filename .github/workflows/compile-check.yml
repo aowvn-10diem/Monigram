@@ -3,6 +3,9 @@ name: Compile check (Java only)
 # Kiểm biên dịch nhanh, không build native, không đóng APK. Chạy tay hoặc khi sửa Java.
 on:
   workflow_dispatch:
+  push:
+    branches: [ "claude/**" ]
+    paths: [ "TMessagesProj/src/**", "TMessagesProj_App/**", ".github/workflows/compile-check.yml" ]
   pull_request:
     paths: [ "TMessagesProj/src/**", "TMessagesProj_App/**" ]
 
