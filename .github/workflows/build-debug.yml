@@ -54,11 +54,18 @@ jobs:
       - name: Assemble debug (arm64 only, faster)
         run: ./gradlew :TMessagesProj_App:assembleAfatDebug -Pandroid.injected.build.abi=arm64-v8a --no-daemon --stacktrace
 
-      - name: Collect APK
+      - name: Align + sign APK (debug key)
         run: |
+          set -e
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          APK=$(find . -path '*/intermediates/apk/afat/debug/app.apk' | head -1)
+          test -f "$APK"
           mkdir -p out
-          find . -name '*.apk' -not -path './out/*' -not -path '*/node_modules/*' -size +5M -print | tee out/list.txt
-          i=0; while read -r f; do i=$((i+1)); cp "$f" "out/monikagram-debug-$i.apk"; done < out/list.txt
+          keytool -genkeypair -keystore out/dbg.jks -storepass android -keypass android -alias dbg -dname "CN=MonikaGram Debug" -keyalg RSA -keysize 2048 -validity 3650
+          "$BT/zipalign" -f -p 4 "$APK" out/aligned.apk
+          "$BT/apksigner" sign --ks out/dbg.jks --ks-pass pass:android --key-pass pass:android --out out/monikagram-debug.apk out/aligned.apk
+          "$BT/apksigner" verify --verbose out/monikagram-debug.apk | head -5
+          rm out/aligned.apk out/dbg.jks out/monikagram-debug.apk.idsig 2>/dev/null || true
           ls -l out
 
       - uses: actions/upload-artifact@v4
