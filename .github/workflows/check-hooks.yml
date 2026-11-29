@@ -1,0 +1,15 @@
+name: Check hooks
+
+on:
+  push:
+    branches: [ "claude/**", "sync/**", main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check-hooks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify [MONIKA] markers match monika/HOOKS.md
+        run: ./scripts/check-hooks.sh

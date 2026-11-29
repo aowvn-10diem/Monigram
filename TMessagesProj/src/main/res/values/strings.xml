@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="AppName">Monigram</string>
-    <string name="AppNameBeta">Monigram</string>
+    <string name="AppName">Monigram</string> <!-- [MONIKA] -->
+    <string name="AppNameBeta">Monigram</string> <!-- [MONIKA] -->
     <string name="LanguageName">English</string>
     <string name="English">English</string>
     <string name="LanguageNameInEnglish">English</string>
