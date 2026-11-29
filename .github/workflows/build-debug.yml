@@ -7,7 +7,7 @@ on:
 
 concurrency:
   group: build-debug-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false   # push mới chờ hàng, không giết build đang chạy (mỗi build ~55 phút)
 
 jobs:
   build:

@@ -1,0 +1,36 @@
+name: Compile check (Java only)
+
+# Kiểm biên dịch nhanh, không build native, không đóng APK. Chạy tay hoặc khi sửa Java.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "claude/**" ]
+    paths: [ "TMessagesProj/src/**", "TMessagesProj_App/**", ".github/workflows/compile-check.yml" ]
+  pull_request:
+    paths: [ "TMessagesProj/src/**", "TMessagesProj_App/**" ]
+
+concurrency:
+  group: compile-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install SDK 36 + NDK (chỉ để Gradle cấu hình được)
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: google-services.json giả
+        run: sed -i 's/org\.telegram\.messenger/vn.aowvn.monikagram/g' TMessagesProj_App/google-services.json
+      - name: Javac
+        run: ./gradlew :TMessagesProj_App:compileAfatDebugJavaWithJavac -PciAbis=arm64-v8a --no-daemon --stacktrace
