@@ -12,6 +12,15 @@ Cú pháp: `@hook <đường dẫn> <số marker tối thiểu>` rồi mô tả 
 @hook TMessagesProj_App/build.gradle 1                       # afat abiFilters đọc property ciAbis (CI chỉ build arm64+armv7)
 @hook gradle.properties 1                                    # APP_PACKAGE = vn.aowvn.monikagram
 
+@hook TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java 4         # đăng ký theme Monigram Day/Night làm mặc định + isDark/isLight theo tên
+@hook TMessagesProj/src/main/res/drawable/icon_background_sa.xml 1               # nền icon gradient Ocean-Emerald
+@hook TMessagesProj/src/main/res/drawable/icon_plane.xml 1                       # icon themed (monochrome) = chữ M
+
+## File thêm mới (không cần marker, không xung đột khi sync)
+- `ActionBar/MonikaThemes.java`: cầu nối đăng ký theme (cùng package vì ThemeInfo() là package-private).
+- `assets/monika_day.attheme`, `assets/monika_night.attheme`: SINH bằng `python3 scripts/gen-monika-themes.py` (sửa token ở script rồi chạy lại).
+- `res/mipmap-*/ic_launcher*.png`, `icon_foreground*.png`: SINH bằng `node scripts/gen-monika-icons.js`.
+
 ## Hook dự kiến cho các Phase sau
 
 Xem mục "Điểm hook" trong `SPIKE.md`. Thêm dòng `@hook` khi hook được chèn thật.
