@@ -15,3 +15,4 @@ Cú pháp: `@hook <đường dẫn> <số marker tối thiểu>` rồi mô tả 
 ## Hook dự kiến cho các Phase sau
 
 Xem mục "Điểm hook" trong `SPIKE.md`. Thêm dòng `@hook` khi hook được chèn thật.
+Chuỗi dịch Monika: file mới `res/values/strings_monika.xml` (không cần hook).

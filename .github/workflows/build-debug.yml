@@ -48,8 +48,17 @@ jobs:
           sed -i -E "s/(public static String APP_HASH = \")[0-9a-f]+(\";)/\1${MONIKA_API_HASH}\2/" $F
           grep -c "APP_ID = ${MONIKA_API_ID};" $F
 
-      - name: Adapt dummy google-services.json to new applicationId
-        run: sed -i 's/org\.telegram\.messenger/vn.aowvn.monikagram/g' TMessagesProj_App/google-services.json
+      - name: google-services.json (secret Firebase riêng nếu có, không thì bản giả)
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > TMessagesProj_App/google-services.json
+            echo "Dùng google-services.json từ secret"
+          else
+            sed -i 's/org\.telegram\.messenger/vn.aowvn.monikagram/g' TMessagesProj_App/google-services.json
+            echo "Dùng bản giả (push FCM sẽ không hoạt động)"
+          fi
 
       - name: Assemble debug (arm64 + armv7)
         run: ./gradlew :TMessagesProj_App:assembleAfatDebug -PciAbis=arm64-v8a,armeabi-v7a --no-daemon --stacktrace
