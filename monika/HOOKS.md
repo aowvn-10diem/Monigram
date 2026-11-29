@@ -14,6 +14,9 @@ Cú pháp: `@hook <đường dẫn> <số marker tối thiểu>` rồi mô tả 
 @hook TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java 1        # loadConfig: chatBubbles đọc từ prefs monika_chatBubbles (mặc định tắt)
 @hook TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java 2    # constructor: chọn ngôn ngữ ban đầu (Việt / Anh theo quốc gia) qua MonikaLocale
 @hook TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java 3           # thêm mục "Monigram" (id 901) mở MonikaSettingsActivity
+@hook TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java 1            # menu danh sách chat: gắn chuông Trung tâm hoạt động + khởi động backfill
+@hook TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java 1  # processNewMessages: thu tag/reply
+@hook TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java 4  # reaction update; markMentionsAsRead; markReactionsAsRead; markMessageContentAsRead
 
 ## Hook dự kiến cho các Phase sau
 

@@ -38,6 +38,23 @@ public final class MonikaStrings {
         put("lang_info",
                 "Mặc định là tiếng Việt. Khi máy đang ở nước khác, app tự chuyển sang tiếng Anh. Chọn Tiếng Việt hoặc English để cố định. Gói ngôn ngữ tải từ máy chủ nên lần đầu cần có mạng.",
                 "Vietnamese is the default. When the phone is in another country the app switches to English. Pick Tiếng Việt or English to lock it. Language packs download from the server, so the first switch needs a connection.");
+        put("ac_title", "Trung tâm hoạt động", "Activity center");
+        put("ac_read_all", "Đọc hết", "Mark all read");
+        put("ac_f_all", "Tất cả", "All");
+        put("ac_f_mention", "Nhắc tên", "Mentions");
+        put("ac_f_reply", "Trả lời", "Replies");
+        put("ac_f_reaction", "Reaction", "Reactions");
+        put("ac_f_unread", "Chưa đọc", "Unread");
+        put("ac_today", "Hôm nay", "Today");
+        put("ac_yesterday", "Hôm qua", "Yesterday");
+        put("ac_older", "Cũ hơn", "Earlier");
+        put("ac_empty", "Chưa có hoạt động nào. Khi ai đó nhắc tên, trả lời hoặc thả reaction vào tin của bạn, mọi thứ sẽ gom về đây.",
+                "Nothing yet. When someone mentions you, replies or reacts to your message it will show up here.");
+        put("ac_mention", "đã nhắc đến bạn", "mentioned you");
+        put("ac_reply", "đã trả lời bạn", "replied to you");
+        put("ac_reaction", "đã thả %s vào tin của bạn", "reacted %s to your message");
+        put("ac_someone", "Ai đó", "Someone");
+        put("ac_media", "[Tệp đính kèm]", "[Attachment]");
     }
 
     private MonikaStrings() {

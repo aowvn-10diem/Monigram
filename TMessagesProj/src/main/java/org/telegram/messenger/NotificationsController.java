@@ -1086,6 +1086,7 @@ public class NotificationsController extends BaseController implements Notificat
         if (BuildVars.LOGS_ENABLED) {
             FileLog.d("NotificationsController: processNewMessages msgs.size()=" + (messageObjects == null ? "null" : messageObjects.size()) + " isLast=" + isLast + " isFcm=" + isFcm + ")");
         }
+        org.telegram.monika.Hooks.onNewMessages(currentAccount, messageObjects); // [MONIKA]
 
         if (messageObjects != null) {
             for (int i = 0; i < messageObjects.size(); ++i) {
