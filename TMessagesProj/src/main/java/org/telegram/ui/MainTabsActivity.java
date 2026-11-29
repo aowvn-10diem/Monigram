@@ -373,6 +373,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         }
         checkUi_callTabVisible(getUserConfig().showCallsTab, false);
         tabs[INDEX_SETTINGS].setOnClickListener(v -> org.telegram.monika.MonikaTabs.openCompose(this)); // [MONIKA]
+        org.telegram.monika.MonikaTabs.bindActivityTab(() -> { selectTab(POSITION_CONTACTS, true); viewPager.scrollToPosition(POSITION_CONTACTS); }); // [MONIKA]
         tabs[INDEX_CALLS].setOnClickListener(v -> { // [MONIKA] nút Tìm: về tab Chat rồi mở ô tìm kiếm
             selectTab(POSITION_CHATS, true);
             viewPager.scrollToPosition(POSITION_CHATS);

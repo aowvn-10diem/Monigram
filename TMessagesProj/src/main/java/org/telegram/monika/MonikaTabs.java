@@ -14,7 +14,20 @@ public final class MonikaTabs {
     private MonikaTabs() {
     }
 
-    private static boolean isVi() {
+    private static Runnable activityTabOpener;
+
+    /** MainTabsActivity đăng ký cách chuyển sang tab Hoạt động. */
+    public static void bindActivityTab(Runnable opener) {
+        activityTabOpener = opener;
+    }
+
+    public static void openActivityTab() {
+        if (activityTabOpener != null) {
+            activityTabOpener.run();
+        }
+    }
+
+    static boolean isVi() {
         try {
             LocaleController.LocaleInfo info = LocaleController.getInstance().getCurrentLocaleInfo();
             return info != null && "vi".equals(info.shortName);
