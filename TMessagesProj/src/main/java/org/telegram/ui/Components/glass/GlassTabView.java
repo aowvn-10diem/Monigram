@@ -230,6 +230,10 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         usePremiumCounter = usePremiumBadge;
     }
 
+    public void setLabel(CharSequence label) { // [MONIKA] đặt nhãn tab tuỳ ý
+        textView.setText(label);
+    }
+
     public void setSelected(boolean selected, boolean animated) {
         isSelectedAnimator.setValue(selected, animated);
         checkPlayAnimation(animated);

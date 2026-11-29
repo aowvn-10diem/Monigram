@@ -19,7 +19,11 @@ Cú pháp: `@hook <đường dẫn> <số marker tối thiểu>` rồi mô tả 
 @hook TMessagesProj/src/main/res/drawable/icon_background_sa.xml 1               # nền icon gradient Ocean-Emerald
 @hook TMessagesProj/src/main/res/drawable/icon_plane.xml 1                       # icon themed (monochrome) = chữ M
 
+@hook TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java 7        # tab Danh bạ -> Hoạt động (nhãn, icon, trang MonikaActivityFragment, huy hiệu số việc, bỏ dấu "!" danh bạ)
+@hook TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java 1  # setLabel() đặt nhãn tab
+
 ## File thêm mới (không cần marker, không xung đột khi sync)
+- `org/telegram/monika/MonikaActivityFragment.java`: màn Hoạt động (chat có tin tag/reply bạn chưa đọc, dựa cờ unread_mentions_count).
 - `ActionBar/MonikaThemes.java`: cầu nối đăng ký theme (cùng package vì ThemeInfo() là package-private).
 - `assets/monika_day.attheme`, `assets/monika_night.attheme`: SINH bằng `python3 scripts/gen-monika-themes.py` (sửa token ở script rồi chạy lại).
 - `res/mipmap-*/ic_launcher*.png`, `icon_foreground*.png`: SINH bằng `node scripts/gen-monika-icons.js`.
