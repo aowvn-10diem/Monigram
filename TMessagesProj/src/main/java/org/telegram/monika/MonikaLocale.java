@@ -12,7 +12,9 @@ import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.UserConfig;
 
-import java.util.Locale;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 
 /**
  * Ngôn ngữ mặc định của Monigram: tiếng Việt; máy đang ở nước khác thì tiếng Anh.
@@ -23,6 +25,7 @@ public final class MonikaLocale {
     public static final int AUTO = 0, VI = 1, EN = 2, OTHER = 3;
     private static final String K_MODE = "monika_lang_mode";
     private static final String K_AUTO = "monika_lang_auto";
+    private static final String K_STAMP = "monika_vi_stamp";
 
     private MonikaLocale() {
     }
@@ -31,8 +34,12 @@ public final class MonikaLocale {
     public static LocaleController.LocaleInfo chooseInitial(LocaleController lc) {
         try {
             SharedPreferences p = MessagesController.getGlobalMainSettings();
-            if (p.getInt(K_MODE, AUTO) != AUTO) {
+            int mode = p.getInt(K_MODE, AUTO);
+            if (mode == OTHER) {
                 return null;
+            }
+            if (mode == VI || mode == EN) {
+                return infoFor(lc, mode == VI ? "vi" : "en");
             }
             String saved = p.getString("language", null);
             String auto = p.getString(K_AUTO, null);
@@ -88,6 +95,12 @@ public final class MonikaLocale {
     }
 
     private static LocaleController.LocaleInfo infoFor(LocaleController lc, String code) {
+        if ("vi".equals(code)) {
+            final LocaleController.LocaleInfo vi = bundledVietnamese();
+            if (vi != null) {
+                return vi;
+            }
+        }
         LocaleController.LocaleInfo info = lc.getLanguageFromDict(code);
         if (info != null) {
             return info;
@@ -105,5 +118,39 @@ public final class MonikaLocale {
         info.pluralLangCode = code;
         info.pathToFile = "remote";
         return info;
+    }
+
+    /**
+     * Gói tiếng Việt nhúng sẵn trong APK (assets/monika_vi.xml, sinh bởi scripts/fetch-vi-langpack.py), chép ra thư mục
+     * app ở lần chạy đầu và mỗi lần cài bản mới. Là ngôn ngữ "local" nên không bị tải đè từ máy chủ, không cần mạng.
+     */
+    private static LocaleController.LocaleInfo bundledVietnamese() {
+        try {
+            final Context ctx = ApplicationLoader.applicationContext;
+            final File target = new File(ApplicationLoader.getFilesDirFixed(), "monika_vi.xml");
+            final long stamp = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0).lastUpdateTime;
+            final SharedPreferences p = MessagesController.getGlobalMainSettings();
+            if (!target.exists() || p.getLong(K_STAMP, 0) != stamp) {
+                try (InputStream in = ctx.getAssets().open("monika_vi.xml"); FileOutputStream out = new FileOutputStream(target)) {
+                    final byte[] buf = new byte[32 * 1024];
+                    int n;
+                    while ((n = in.read(buf)) > 0) {
+                        out.write(buf, 0, n);
+                    }
+                }
+                p.edit().putLong(K_STAMP, stamp).apply();
+            }
+            final LocaleController.LocaleInfo info = new LocaleController.LocaleInfo();
+            info.name = "Tiếng Việt";
+            info.nameEnglish = "Vietnamese";
+            info.shortName = "vi";
+            info.baseLangCode = "";
+            info.pluralLangCode = "vi";
+            info.pathToFile = target.getAbsolutePath();
+            return info;
+        } catch (Throwable e) {
+            FileLog.e(e);
+            return null;
+        }
     }
 }
