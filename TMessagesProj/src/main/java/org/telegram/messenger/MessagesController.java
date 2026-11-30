@@ -14434,6 +14434,7 @@ public class MessagesController extends BaseController implements NotificationCe
             return;
         }
         ArrayList<Integer> arrayList = new ArrayList<>();
+        org.telegram.monika.Hooks.onMessageContentRead(currentAccount, messageObject); // [MONIKA]
         if (messageObject.messageOwner.mentioned) {
             getMessagesStorage().markMentionMessageAsRead(-messageObject.messageOwner.peer_id.channel_id, messageObject.getId(), messageObject.getDialogId());
         }
@@ -14699,6 +14700,7 @@ public class MessagesController extends BaseController implements NotificationCe
             return;
         }
         getMessagesStorage().resetMentionsCount(dialogId, topicId, 0);
+        org.telegram.monika.Hooks.onMentionsRead(currentAccount, dialogId); // [MONIKA]
         TLRPC.TL_messages_readMentions req = new TLRPC.TL_messages_readMentions();
         req.peer = getInputPeer(dialogId);
         if (topicId != 0) {
@@ -19660,6 +19662,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 long dialogId = MessageObject.getPeerId(update.peer);
 
                 getMessagesStorage().updateMessageReactions(dialogId, update.msg_id, update.reactions);
+                org.telegram.monika.Hooks.onReactions(currentAccount, dialogId, update.msg_id, update.reactions); // [MONIKA]
 
                 if (update.updateUnreadState) {
                     SparseBooleanArray sparseBooleanArray = new SparseBooleanArray();
@@ -21679,6 +21682,7 @@ public class MessagesController extends BaseController implements NotificationCe
             topicsController.markAllReactionsAsRead(-dialogId, topicId);
         }
         getMessagesStorage().updateUnreadReactionsCount(dialogId, topicId, 0);
+        org.telegram.monika.Hooks.onReactionsRead(currentAccount, dialogId); // [MONIKA]
         TLRPC.TL_messages_readReactions req = new TLRPC.TL_messages_readReactions();
         req.peer = getInputPeer(dialogId);
 
