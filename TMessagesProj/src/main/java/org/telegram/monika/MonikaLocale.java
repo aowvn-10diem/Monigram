@@ -39,6 +39,12 @@ public final class MonikaLocale {
                 return null;
             }
             if (mode == VI || mode == EN) {
+                final String chosen = p.getString("language", null);
+                if (chosen != null && !chosen.equals(p.getString(K_AUTO, null))) {
+                    // người dùng đã chọn ngôn ngữ khác trong màn Ngôn ngữ gốc: không ép lại
+                    p.edit().putInt(K_MODE, OTHER).apply();
+                    return null;
+                }
                 return infoFor(lc, mode == VI ? "vi" : "en");
             }
             String saved = p.getString("language", null);

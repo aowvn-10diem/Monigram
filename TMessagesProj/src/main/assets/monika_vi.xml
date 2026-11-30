@@ -1658,7 +1658,6 @@
     <string name="BotMonetizationInfoFeature1Name">Quảng cáo Telegram</string>
     <string name="BotMonetizationInfoFeature1Text">Telegram có thể hiện QC ở bot của bạn.</string>
     <string name="BotMonetizationInfoFeature2Name">Chia doanh thu 50:50</string>
-    <string name="BotMonetizationInfoFeature2Text">Bạn có thể nhận 50% doanh thu QC ở dạng thưởng bằng Gram.</string>
     <string name="BotMonetizationInfoFeature3Name">Rút tiền linh hoạt</string>
     <string name="BotMonetizationInfoFeature3Text">Bạn có thể rút Gram bất cứ lúc nào.</string>
     <string name="BotMonetizationInfoTONLink">https://telegram.org/privacy</string>
@@ -5324,7 +5323,6 @@
     <string name="LiteBatteryInfoEnabled">Luôn giảm mức sử dụng năng lượng bất kể mức pin của bạn.</string>
     <string name="LiteBatteryRestricted">Vui lòng tắt Chế độ tiết kiệm pin để chỉnh các cài đặt này.</string>
     <string name="LiteBatteryTitle">Chế độ tiết kiệm pin</string>
-    <string name="LiteBatteryWhenBelow">Khi pin dưới %s%</string>
     <string name="LiteMode">Hiệu ứng</string>
     <string name="LiteModeInfo">Giảm bớt hiệu ứng để tiết kiệm pin.</string>
     <string name="LiteOptionsAutoplayChat">Tự phát trong chat</string>
@@ -5464,7 +5462,6 @@
     <string name="LowDiskSpaceMessage">Thiết bị của bạn đã gần đầy bộ nhớ. Để tạo thêm, bạn có thể cài đặt để Telegram chỉ lưu đệm những media gần đây.</string>
     <string name="LowDiskSpaceMessage2">Thiết bị của bạn đang gần hết bộ nhớ. Bạn có thể vào cài đặt bộ nhớ đệm để xóa media không cần thiết – và tải lại chúng khi bạn lại cần sau này.</string>
     <string name="LowDiskSpaceTitle">Chú ý</string>
-    <string name="LowPowerEnabledSubtitle">Còn lại %s% pin</string>
     <string name="LowPowerEnabledTitle">Đã bật Chế độ tiết kiệm pin</string>
     <string name="MainChannelProfilePhotoSetHint">Đây là ảnh kênh chính hiện tại.</string>
     <string name="MainChannelProfileVideoSetHint">Đây là ảnh chính thức của kênh.</string>
@@ -5713,7 +5710,6 @@
     <string name="MonetizationInfoFeature1Name">Quảng cáo Telegram</string>
     <string name="MonetizationInfoFeature1Text">Telegram có thể hiện quảng cáo ở kênh bạn.</string>
     <string name="MonetizationInfoFeature2Name">Chia lợi nhuận 50:50</string>
-    <string name="MonetizationInfoFeature2Text">Bạn có thể nhận 50% doanh thu QC ở dạng thưởng bằng Gram.</string>
     <string name="MonetizationInfoFeature3Name">Rút tiền linh hoạt</string>
     <string name="MonetizationInfoFeature3Text">Bạn có thể nhận Gram mọi lúc.</string>
     <string name="MonetizationInfoTONLink">https://telegram.org/blog/monetization-for-channels</string>
@@ -6686,7 +6682,6 @@
     <string name="PeopleJoinedRemaining_other">%1$d còn lại</string>
     <string name="PeopleJoined_other">%1$d đã tham gia</string>
     <string name="PeopleSubscriptionExpired_other">%d gói đăng ký hết hạn</string>
-    <string name="Percent">%d%</string>
     <string name="PeriodDHM">%1$sng:%2$sg:%3$sp</string>
     <string name="Permanent">Link chính</string>
     <string name="PermanentLinkForThisAdmin">Link mời cho admin này</string>
@@ -7808,8 +7803,6 @@
     <string name="RevenueSharingAdsInfo1SubtitleBot">Chúng tôi không dùng nội dung chat riêng tư &amp; danh bạ của bạn để chạy quảng cáo hay các mục đích thương mại khác.</string>
     <string name="RevenueSharingAdsInfo1Title">Tôn trọng quyền riêng tư</string>
     <string name="RevenueSharingAdsInfo1TitleBot">Tôn trọng quyền riêng tư</string>
-    <string name="RevenueSharingAdsInfo2Subtitle">50% doanh thu Quảng cáo Telegram sẽ chuyển cho chủ sở hữu của kênh mà có hiện quảng cáo.</string>
-    <string name="RevenueSharingAdsInfo2SubtitleBot">50% doanh thu Quảng cáo Telegram sẽ chuyển cho chủ sở hữu của bot mà có hiện quảng cáo.</string>
     <string name="RevenueSharingAdsInfo2Title">Ủng hộ người tạo kênh</string>
     <string name="RevenueSharingAdsInfo2TitleBot">Ủng hộ người tạo bot</string>
     <string name="RevenueSharingAdsInfo3Subtitle">Bạn có thể tắt quảng cáo bằng cách đăng ký **Telegram Premium**, và kênh đạt Cấp %1$s có thể tắt cho người đăng ký kênh.</string>
@@ -8570,9 +8563,6 @@
     <string name="StarRatingButtonUnderstood">Đã hiểu</string>
     <string name="StarRatingDeduces">ĐÃ TRỪ</string>
     <string name="StarRatingDescription">Xếp hạng này dựa theo hoạt động\ncủa **%s** trên Telegram. Bao gồm:</string>
-    <string name="StarRatingDescription1">%s 100% Sao được chi tiêu dùng để mua quà từ Telegram.</string>
-    <string name="StarRatingDescription2">%s 20% Sao được chi tiêu vào quà bán lại, tin nhắn trả phí và bài đăng ở kênh.</string>
-    <string name="StarRatingDescription3">%s 10 lần hoàn Sao và 85% số quà đã đổi về thành Sao.</string>
     <string name="StarRatingFuturePendingPointsAndLevel1_other">%d điểm và</string>
     <string name="StarRatingFuturePendingPointsAndLevel2_other">Đang chờ đạt cấp %d.</string>
     <string name="StarRatingFuturePendingPointsPreview">**Xem thử &gt;**</string>

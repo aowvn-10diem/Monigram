@@ -19,8 +19,8 @@ Cú pháp: `@hook <đường dẫn> <số marker tối thiểu>` rồi mô tả 
 @hook TMessagesProj/src/main/res/drawable/icon_background_sa.xml 1               # nền icon gradient Ocean-Emerald
 @hook TMessagesProj/src/main/res/drawable/icon_plane.xml 1                       # icon themed (monochrome) = chữ M
 
-@hook TMessagesProj/src/main/java/org/telegram/ui/IntroActivity.java 5          # màn chào: tiêu đề chữ Monigram, nền cầu gradient Ocean, theme sáng/tối Monigram, nút VI/EN
-@hook TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java 2          # nút VI/EN ở bước nhập số điện thoại
+@hook TMessagesProj/src/main/java/org/telegram/ui/IntroActivity.java 6          # màn chào: tiêu đề chữ Monigram, nền cầu gradient Ocean, theme sáng/tối Monigram, nút VI/EN
+@hook TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java 3          # nút VI/EN ở bước nhập số điện thoại
 @hook TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java 2       # thẻ Cần bạn (MonikaNeedCard) + đầu màn chỉ chữ Monigram
 @hook TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java 20       # thanh dưới: Chat, Hoạt động, Soạn, Tìm, Menu (đổi slot, nhãn, trang Hoạt động, huy hiệu, click Soạn/Tìm, indexToPosition)
 @hook TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java 3  # setLabel() + 2 icon tĩnh COMPOSE/SEARCH

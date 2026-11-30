@@ -508,7 +508,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
             return;
         }
         TLRPC.TL_langpack_getStrings req = new TLRPC.TL_langpack_getStrings();
-        if (systemInfo != currentLocaleInfo) {
+        if (!systemInfo.shortName.equals(currentLocaleInfo.shortName)) { // [MONIKA] so theo mã ngôn ngữ vì gói vi nhúng sẵn là đối tượng khác gói vi từ máy chủ
             req.lang_code = systemInfo.getLangCode();
             localeInfo = systemInfo;
         } else {

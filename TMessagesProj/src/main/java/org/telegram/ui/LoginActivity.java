@@ -794,7 +794,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         proxyButtonView.setAlpha(0f);
         proxyButtonView.setVisibility(View.GONE);
         sizeNotifierFrameLayout.addView(proxyButtonView, LayoutHelper.createFrame(32, 32, Gravity.RIGHT | Gravity.TOP, 16, 16, 16, 16));
-        org.telegram.monika.MonikaLangChip.attach(sizeNotifierFrameLayout, 60, 18, () -> presentFragment(newAccount ? new LoginActivity(currentAccount) : new LoginActivity(), true)); // [MONIKA] nút VI/EN
+        if (activityMode == MODE_LOGIN) org.telegram.monika.MonikaLangChip.attach(sizeNotifierFrameLayout, 60, 18, () -> presentFragment(newAccount ? new LoginActivity(currentAccount) : new LoginActivity(), true)); // [MONIKA] nút VI/EN
         updateProxyButton(false, true);
 
         radialProgressView = new RadialProgressView(context);
@@ -828,6 +828,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             }
             if (currentViewNum == a) {
                 backButtonView.setVisibility(v.needBackButton() || newAccount || activityMode == MODE_CHANGE_PHONE_NUMBER ? View.VISIBLE : View.GONE);
+                org.telegram.monika.MonikaLangChip.setVisible(a == VIEW_PHONE_INPUT); // [MONIKA]
                 v.setVisibility(View.VISIBLE);
                 v.onShow();
 

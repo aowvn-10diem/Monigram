@@ -110,11 +110,14 @@ def load_en():
     return {e.get("name"): (e.text or "") for e in ET.parse(path).getroot().iter("string")}
 
 
-PH = re.compile(r"%(?:\d+\$)?[sdf]")
+PH = re.compile(r"%(?:\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?[sdf]")
 
 
 def phs(v):
     return sorted(m[-1] for m in PH.findall(v.replace("%%", "")))
+
+
+STRAY = re.compile(r"%(?!(?:\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?[sdf]|%)")
 
 
 def fit(allv, en):
@@ -134,7 +137,7 @@ def fit(allv, en):
             target, ref = k + "_other", plural
         else:
             continue
-        if phs(ref) != phs(v):
+        if phs(ref) != phs(v) or STRAY.search(v.replace("%%", "")):
             dropped.append(k)
             continue
         out[target] = v

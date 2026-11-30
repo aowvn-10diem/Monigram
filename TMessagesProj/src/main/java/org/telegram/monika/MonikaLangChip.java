@@ -54,15 +54,26 @@ public final class MonikaLangChip {
         }
     }
 
+    private static NotificationCenter.NotificationCenterDelegate pending;
+
     private static void toggle(Runnable rebuild) {
+        final NotificationCenter nc = NotificationCenter.getGlobalInstance();
+        if (pending != null) {
+            nc.removeObserver(pending, NotificationCenter.reloadInterface); // lần đổi trước chưa xong (đang tải gói En): bỏ hẹn cũ
+            pending = null;
+        }
         final boolean vi = MonikaTabs.isVi();
-        NotificationCenter.getGlobalInstance().addObserver(new NotificationCenter.NotificationCenterDelegate() {
+        pending = new NotificationCenter.NotificationCenterDelegate() {
             @Override
             public void didReceivedNotification(int id, int account, Object... args) {
-                NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.reloadInterface);
+                nc.removeObserver(this, NotificationCenter.reloadInterface);
+                if (pending == this) {
+                    pending = null;
+                }
                 AndroidUtilities.runOnUIThread(rebuild, 100);
             }
-        }, NotificationCenter.reloadInterface);
+        };
+        nc.addObserver(pending, NotificationCenter.reloadInterface);
         MonikaLocale.setMode(vi ? MonikaLocale.EN : MonikaLocale.VI);
     }
 }
