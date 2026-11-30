@@ -17,6 +17,8 @@ Cú pháp: `@hook <đường dẫn> <số marker tối thiểu>` rồi mô tả 
 
 @hook TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java 4         # đăng ký theme Monigram Day/Night làm mặc định + isDark/isLight theo tên
 @hook TMessagesProj/src/main/res/drawable/icon_background_sa.xml 1               # nền icon gradient Ocean-Emerald
+@hook TMessagesProj/src/main/res/drawable/icon_background.xml 1                   # nền adaptive icon chỉ gradient, bỏ khung trắng icon_background_clip
+@hook TMessagesProj/src/main/res/drawable/icon_background_round.xml 1             # như trên cho icon tròn
 @hook TMessagesProj/src/main/res/drawable/icon_plane.xml 1                       # icon themed (monochrome) = chữ M
 
 @hook TMessagesProj/src/main/java/org/telegram/ui/IntroActivity.java 6          # màn chào: tiêu đề chữ Monigram, nền cầu gradient Ocean, theme sáng/tối Monigram, nút VI/EN

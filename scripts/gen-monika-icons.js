@@ -32,6 +32,7 @@ function svg(size, kind) {
       ['ic_launcher_round', 48 * f, 'round'],
       ['icon_foreground', 108 * f, 'fg'],
       ['icon_foreground_round', 108 * f, 'fg'],
+      ['icon_foreground_sa', 108 * f, 'fg'],
     ];
     for (const [name, size, kind] of jobs) {
       await page.setViewportSize({ width: size, height: size });
