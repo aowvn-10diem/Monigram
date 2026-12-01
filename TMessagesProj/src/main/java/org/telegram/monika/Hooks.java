@@ -55,10 +55,10 @@ public final class Hooks {
         }
     }
 
-    /** Gắn icon chuông vào thanh trên của danh sách chat và khởi động backfill. */
+    /** Gắn ảnh đại diện vào góc phải thanh trên của danh sách chat và khởi động backfill (chuông nằm ở thanh dưới). */
     public static void onDialogsMenu(BaseFragment fragment, ActionBarMenu menu, int account) {
         try {
-            ActivityBell.attach(fragment, menu, account);
+            MonikaAvatarButton.attach(fragment, menu, account);
             Backfill.start(account, 0);
         } catch (Throwable e) {
             FileLog.e(e);

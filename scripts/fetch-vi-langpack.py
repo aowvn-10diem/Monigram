@@ -91,10 +91,24 @@ def section(name, offline):
     return res
 
 
+# Đổi mọi chữ "Telegram" hiển thị thành "Monigram" (sếp yêu cầu 01/12/2026), TRỪ phần nằm trong URL / tên miền / @tên.
+URL_PROTECT = re.compile(r"(?:https?://[^\s\"'<>)\]]+|[\w.-]*telegram\.(?:org|me|dog)[^\s\"'<>)\]]*|\bt\.me/[^\s\"'<>)\]]*|@\w*[Tt]elegram\w*)")
+
+
+def rebrand(v):
+    saved = []
+
+    def keep(m):
+        saved.append(m.group(0))
+        return "\u0001%d\u0002" % (len(saved) - 1)
+
+    v = URL_PROTECT.sub(keep, v)
+    v = v.replace("Telegram", "Monigram").replace("TELEGRAM", "MONIGRAM")
+    return re.sub("\u0001(\\d+)\u0002", lambda m: saved[int(m.group(1))], v)
+
+
 def brand(key, v):
-    if key in BRAND_KEYS or key.startswith(BRAND_PREFIXES):
-        return v.replace("Telegram", "Monigram")
-    return v
+    return rebrand(v)
 
 
 def esc(v):
@@ -151,8 +165,8 @@ def patch_en():
     out, n = [], 0
     for line in open(path, encoding="utf-8").read().split("\n"):
         m = re.match(r'(\s*<string name="([^"]+)"[^>]*>)(.*)(</string>)(.*)$', line)
-        if m and "Telegram" in m.group(3) and "MONIKA" not in line and brand(m.group(2), "Telegram") != "Telegram":
-            line = m.group(1) + m.group(3).replace("Telegram", "Monigram") + m.group(4) + m.group(5) + " <!-- [MONIKA] -->"
+        if m and ("Telegram" in m.group(3) or "TELEGRAM" in m.group(3)) and "MONIKA" not in line and rebrand(m.group(3)) != m.group(3):
+            line = m.group(1) + rebrand(m.group(3)) + m.group(4) + m.group(5) + " <!-- [MONIKA] -->"
             n += 1
         out.append(line)
     open(path, "w", encoding="utf-8").write("\n".join(out))

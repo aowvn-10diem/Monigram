@@ -13,7 +13,13 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.UserConfig;
 
 import java.io.File;
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.util.HashMap;
 import java.io.InputStream;
 
 /**
@@ -157,6 +163,116 @@ public final class MonikaLocale {
         } catch (Throwable e) {
             FileLog.e(e);
             return null;
+        }
+    }
+
+    // ---- bộ nhớ đệm nhị phân cho gói tiếng Việt nhúng sẵn: bỏ phân tích XML ~944KB trên luồng chính mỗi lần mở app ----
+
+    private static boolean isBundledFile(File f) {
+        return f != null && "monika_vi.xml".equals(f.getName());
+    }
+
+    private static File cacheFile(File xml) {
+        return new File(xml.getParentFile(), "monika_vi.bin");
+    }
+
+    /** Trả về bảng chuỗi đã phân tích từ bản đệm, hoặc null nếu chưa có / không khớp phiên bản file XML. */
+    public static HashMap<String, String> fastLoad(File xml) {
+        if (!isBundledFile(xml)) {
+            return null;
+        }
+        final File bin = cacheFile(xml);
+        if (!bin.exists() || !xml.exists()) {
+            return null;
+        }
+        try (DataInputStream in = new DataInputStream(new BufferedInputStream(new FileInputStream(bin), 64 * 1024))) {
+            if (in.readLong() != xml.length() || in.readLong() != xml.lastModified()) {
+                return null;
+            }
+            final int n = in.readInt();
+            final HashMap<String, String> map = new HashMap<>(Math.max(16, n * 4 / 3 + 1));
+            for (int i = 0; i < n; i++) {
+                final String k = readStr(in);
+                final String v = readStr(in);
+                map.put(k, v);
+            }
+            return map.size() == n ? map : null;
+        } catch (Throwable e) {
+            FileLog.e(e);
+            return null;
+        }
+    }
+
+    public static void fastSave(File xml, HashMap<String, String> map) {
+        if (!isBundledFile(xml) || map == null || map.isEmpty()) {
+            return;
+        }
+        final File bin = cacheFile(xml);
+        final File tmp = new File(bin.getPath() + ".tmp");
+        try (DataOutputStream out = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(tmp), 64 * 1024))) {
+            out.writeLong(xml.length());
+            out.writeLong(xml.lastModified());
+            out.writeInt(map.size());
+            for (java.util.Map.Entry<String, String> e : map.entrySet()) {
+                writeStr(out, e.getKey());
+                writeStr(out, e.getValue());
+            }
+        } catch (Throwable e) {
+            FileLog.e(e);
+            tmp.delete();
+            return;
+        }
+        if (!tmp.renameTo(bin)) {
+            tmp.delete();
+        }
+    }
+
+    private static void writeStr(DataOutputStream out, String s) throws java.io.IOException {
+        final byte[] b = s.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        out.writeInt(b.length);
+        out.write(b);
+    }
+
+    private static String readStr(DataInputStream in) throws java.io.IOException {
+        final byte[] b = new byte[in.readInt()];
+        in.readFully(b);
+        return new String(b, java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    // ---- đổi "Telegram" -> "Monigram" cho gói ngôn ngữ tải từ máy chủ (gói tiếng Việt nhúng sẵn đã đổi sẵn lúc sinh) ----
+
+    private static final java.util.regex.Pattern URL_PROTECT = java.util.regex.Pattern.compile(
+        "https?://[^\\s\"'<>)\\]]+|[\\w.-]*telegram\\.(?:org|me|dog)[^\\s\"'<>)\\]]*|\\bt\\.me/[^\\s\"'<>)\\]]*|@\\w*[Tt]elegram\\w*");
+
+    static String rebrand(String v) {
+        if (v == null || (!v.contains("Telegram") && !v.contains("TELEGRAM"))) {
+            return v;
+        }
+        final java.util.ArrayList<String> saved = new java.util.ArrayList<>();
+        final java.util.regex.Matcher m = URL_PROTECT.matcher(v);
+        final StringBuffer sb = new StringBuffer();
+        while (m.find()) {
+            saved.add(m.group());
+            m.appendReplacement(sb, "\u0001" + (saved.size() - 1) + "\u0002");
+        }
+        m.appendTail(sb);
+        String r = sb.toString().replace("Telegram", "Monigram").replace("TELEGRAM", "MONIGRAM");
+        for (int i = 0; i < saved.size(); i++) {
+            r = r.replace("\u0001" + i + "\u0002", saved.get(i));
+        }
+        return r;
+    }
+
+    /** Gói ngôn ngữ khác tải từ máy chủ: đổi chữ Telegram thành Monigram khi nạp (trừ link, tên miền, @tên). */
+    public static void rebrandAll(File file, HashMap<String, String> map) {
+        if (map == null || isBundledFile(file)) {
+            return;
+        }
+        for (java.util.Map.Entry<String, String> e : map.entrySet()) {
+            final String v = e.getValue();
+            if (v != null && (v.contains("Telegram") || v.contains("TELEGRAM"))) {
+                e.setValue(rebrand(v));
+            }
         }
     }
 }

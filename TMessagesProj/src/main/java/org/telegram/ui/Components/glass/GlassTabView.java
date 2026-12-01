@@ -588,6 +588,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         GRAM(R.raw.gram, R.raw.gram_reverse),
         COMPOSE(TabAnimationType.STATIC, R.drawable.msg_edit), // [MONIKA]
         SEARCH(TabAnimationType.STATIC, R.drawable.msg_search), // [MONIKA]
+        NOTIFY(TabAnimationType.STATIC, R.drawable.msg_notifications), // [MONIKA]
 
         BOOSTS(R.raw.boosts, 25, 49),
         MONETIZATION(R.raw.monetize, 19, 45),

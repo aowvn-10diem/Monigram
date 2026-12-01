@@ -1,0 +1,87 @@
+name: Build release APK (R8, nhanh hơn bản debug)
+
+on:
+  workflow_dispatch:   # bản release (R8 + shrink) build lâu hơn debug nên không chạy theo mọi push
+  push:
+    branches: [ "claude/**" ]   # chỉ build khi thông điệp commit chứa chuỗi kích hoạt (xem điều kiện job bên dưới)
+
+concurrency:
+  group: build-release-${{ github.ref }}
+  cancel-in-progress: false   # push mới chờ hàng, không giết build đang chạy (mỗi build ~55 phút)
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'build-release-now')
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install SDK 36 + NDK 27.2.12479018 + CMake
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Cache native build
+        uses: actions/cache@v4
+        with:
+          path: TMessagesProj/.cxx
+          key: cxx-${{ runner.os }}-${{ hashFiles('TMessagesProj/jni/CMakeLists.txt', 'TMessagesProj/build.gradle') }}
+
+      - name: Inject api_id / api_hash (not committed)
+        env:
+          MONIKA_API_ID: ${{ secrets.MONIKA_API_ID }}
+          MONIKA_API_HASH: ${{ secrets.MONIKA_API_HASH }}
+        run: |
+          set -e
+          test -n "$MONIKA_API_ID" -a -n "$MONIKA_API_HASH" || { echo "::error::Missing MONIKA_API_ID / MONIKA_API_HASH secrets"; exit 1; }
+          F=TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
+          sed -i -E "s/(public static int APP_ID = )[0-9]+;/\1${MONIKA_API_ID};/" $F
+          sed -i -E "s/(public static String APP_HASH = \")[0-9a-f]+(\";)/\1${MONIKA_API_HASH}\2/" $F
+          grep -c "APP_ID = ${MONIKA_API_ID};" $F
+
+      - name: google-services.json (secret Firebase riêng nếu có, không thì bản giả)
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > TMessagesProj_App/google-services.json
+            echo "Dùng google-services.json từ secret"
+          else
+            sed -i 's/org\.telegram\.messenger/vn.aowvn.monikagram/g' TMessagesProj_App/google-services.json
+            echo "Dùng bản giả (push FCM sẽ không hoạt động)"
+          fi
+
+      - name: Assemble release (arm64)
+        run: ./gradlew :TMessagesProj_App:assembleAfatRelease -PciAbis=arm64-v8a --no-daemon --stacktrace
+
+      - name: Collect + verify APK
+        run: |
+          set -e
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          APK=TMessagesProj_App/build/outputs/apk/afat/release/app.apk
+          test -f "$APK" || { find . -name '*.apk' -size +5M; exit 1; }
+          mkdir -p out
+          cp "$APK" out/monikagram-release.apk
+          "$BT/apksigner" verify --verbose out/monikagram-release.apk | head -5
+          "$BT/aapt2" dump badging out/monikagram-release.apk | grep -iE "^package|targetSdk|native-code|testOnly|debuggable" || true
+          "$BT/aapt2" dump xmltree --file AndroidManifest.xml out/monikagram-release.apk | grep -ic testOnly || true
+          unzip -l out/monikagram-release.apk | grep -E 'lib/(armeabi-v7a|arm64-v8a)/libtmessages' || true
+          sha256sum out/monikagram-release.apk
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: monikagram-release-apk
+          path: out/*.apk
+          if-no-files-found: error
+          retention-days: 14

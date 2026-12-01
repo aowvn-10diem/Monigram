@@ -267,6 +267,7 @@ public class LiteMode {
             batteryDefaultValue = BATTERY_MEDIUM;
         }
 
+        defaultValue = org.telegram.monika.MonikaPerf.defaultLiteMode(defaultValue, PRESET_MEDIUM); // [MONIKA] mặc định ít hiệu ứng nặng hơn
         final SharedPreferences preferences = MessagesController.getGlobalMainSettings();
         if (!preferences.contains("lite_mode6")) {
             if (preferences.contains("lite_mode5")) {

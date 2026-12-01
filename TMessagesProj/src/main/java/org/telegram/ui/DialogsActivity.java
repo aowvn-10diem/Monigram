@@ -3770,7 +3770,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             });
         }
 
-        if (allowSwitchAccount && UserConfig.getActivatedAccountsCount() > 1) {
+        if (allowSwitchAccount && UserConfig.getActivatedAccountsCount() > 1 && (onlySelect || searchString != null || folderId != 0 || communityId != 0)) { // [MONIKA] màn gốc đã có ảnh đại diện góc phải (MonikaAvatarButton)
             switchItem = menu.addItemWithWidth(11, 0, dp(56));
             AvatarDrawable avatarDrawable = new AvatarDrawable();
             avatarDrawable.setTextSize(dp(12));
