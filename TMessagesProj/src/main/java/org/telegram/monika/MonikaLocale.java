@@ -242,7 +242,7 @@ public final class MonikaLocale {
     // ---- đổi "Telegram" -> "Monigram" cho gói ngôn ngữ tải từ máy chủ (gói tiếng Việt nhúng sẵn đã đổi sẵn lúc sinh) ----
 
     private static final java.util.regex.Pattern URL_PROTECT = java.util.regex.Pattern.compile(
-        "https?://[^\\s\"'<>)\\]]+|[\\w.-]*telegram\\.(?:org|me|dog)[^\\s\"'<>)\\]]*|\\bt\\.me/[^\\s\"'<>)\\]]*|@\\w*[Tt]elegram\\w*");
+        "Telegram API|https?://[^\\s\"'<>)\\]]+|[\\w.-]*telegram\\.(?:org|me|dog)[^\\s\"'<>)\\]]*|\\bt\\.me/[^\\s\"'<>)\\]]*|@\\w*[Tt]elegram\\w*");
 
     static String rebrand(String v) {
         if (v == null || (!v.contains("Telegram") && !v.contains("TELEGRAM"))) {

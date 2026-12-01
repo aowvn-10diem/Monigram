@@ -8,7 +8,7 @@ Cú pháp: `@hook <đường dẫn> <số marker tối thiểu>` rồi mô tả 
 
 ## Danh sách
 
-@hook TMessagesProj/src/main/res/values/strings.xml 510       # AppName/AppNameBeta + 27 chuỗi tiếng Anh nói về chính app (đổi Telegram -> Monigram, sinh bởi scripts/fetch-vi-langpack.py --patch-en)
+@hook TMessagesProj/src/main/res/values/strings.xml 627       # AppName/AppNameBeta + 27 chuỗi tiếng Anh nói về chính app (đổi Telegram -> Monigram, sinh bởi scripts/fetch-vi-langpack.py --patch-en)
 @hook TMessagesProj_App/build.gradle 1                       # afat abiFilters đọc property ciAbis (CI chỉ build arm64+armv7)
 @hook gradle.properties 1                                    # APP_PACKAGE = vn.aowvn.monikagram
 @hook TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java 4        # loadConfig: chatBubbles đọc từ prefs monika_chatBubbles (mặc định tắt)
@@ -25,7 +25,7 @@ Cú pháp: `@hook <đường dẫn> <số marker tối thiểu>` rồi mô tả 
 
 @hook TMessagesProj/src/main/java/org/telegram/ui/IntroActivity.java 6          # màn chào: tiêu đề chữ Monigram, nền cầu gradient Ocean, theme sáng/tối Monigram, nút VI/EN
 @hook TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java 3          # nút VI/EN ở bước nhập số điện thoại
-@hook TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java 4       # chuông Trung tâm hoạt động (Hooks.onDialogsMenu) + thẻ Cần bạn (MonikaNeedCard) + đầu màn chỉ chữ Monigram
+@hook TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java 16       # chuông Trung tâm hoạt động (Hooks.onDialogsMenu) + thẻ Cần bạn (MonikaNeedCard) + đầu màn chỉ chữ Monigram
 @hook TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java 27       # thanh dưới: Chat, Hoạt động, Soạn, Tìm, Menu (đổi slot, nhãn, trang Hoạt động, huy hiệu, click Soạn/Tìm, indexToPosition)
 @hook TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java 4  # setLabel() + 2 icon tĩnh COMPOSE/SEARCH
 @hook TMessagesProj/src/main/res/drawable/monika_splash.xml 1   # icon splash Android 12+ (chữ M trên vòng gradient), xem monika/SPLASH.md
@@ -37,6 +37,8 @@ Cú pháp: `@hook <đường dẫn> <số marker tối thiểu>` rồi mô tả 
 @hook TMessagesProj/src/main/java/org/telegram/ui/SessionsActivity.java 1   # tên phiên hiện tại: Monigram Android
 @hook TMessagesProj/src/main/java/org/telegram/ui/ThemePreviewActivity.java 1   # tiêu đề xem thử theme: Monigram Beta Chat
 @hook TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java 3   # tên thư mục Telegram trong chọn tệp -> Monigram
+@hook TMessagesProj/src/main/java/org/telegram/ui/GroupCreateActivity.java 7   # dùng SEARCH_FIELD_HEIGHT_DP (hằng gốc đổi tên)
+@hook TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java 1   # dùng SEARCH_FIELD_HEIGHT_DP (hằng gốc đổi tên)
 
 ## File thêm mới (không cần marker, không xung đột khi sync)
 - `org/telegram/monika/MonikaNeedCard.java`, `MonikaProgress.java`: thẻ "Cần bạn", vòng tiến độ, đếm đã xong hôm nay.

@@ -116,6 +116,6 @@ public final class MonikaTabs {
         if (dialogs == null) {
             return;
         }
-        dialogs.search("", true);
+        dialogs.searchAndFocus();
     }
 }

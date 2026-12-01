@@ -295,7 +295,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     public static final int MAIN_TABS_HEIGHT_WITH_MARGINS = MAIN_TABS_HEIGHT + MAIN_TABS_MARGIN * 2;
     public static final int FILTER_TABS_HEIGHT = 36;
     public static final int SEARCH_TABS_HEIGHT = 36 + 7 + 7;
-    public static final int SEARCH_FIELD_HEIGHT = 48;
+    public static final int SEARCH_FIELD_HEIGHT_DP = 48; // [MONIKA] hằng gốc đổi tên, SEARCH_FIELD_HEIGHT nay là biến theo màn (0 ở tab Chat chính)
+    private int SEARCH_FIELD_HEIGHT = SEARCH_FIELD_HEIGHT_DP; // [MONIKA]
+    private boolean monikaMain; // [MONIKA] tab Chat chính: không ô tìm kiếm trên cùng, không icon tìm/ba chấm
 
     private static final int ANIMATOR_ID_SEARCH_VISIBLE = 1;
     private static final int ANIMATOR_ID_DONE_BUTTON_VISIBLE = 2;
@@ -1082,7 +1084,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 if (fragmentSearchField != null) {
                     fragmentSearchField.setTranslationY(lerp(
                         scrollYOffset + tabsYOffset + storiesOverscroll - dp(4),
-                        -dp(SEARCH_FIELD_HEIGHT + (hasStories ? DialogStoriesCell.HEIGHT_IN_DP : 0)),
+                        -dp(SEARCH_FIELD_HEIGHT_DP + (hasStories ? DialogStoriesCell.HEIGHT_IN_DP : 0)), // [MONIKA]
                         searchAnimationProgress
                     ));
                 }
@@ -1624,7 +1626,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private float getSearchFieldAdditionOffset() {
-        return -lerp(dp(4), dp(SEARCH_FIELD_HEIGHT), animatorSearchVisible.getFloatValue());
+        return -lerp(dp(4), dp(SEARCH_FIELD_HEIGHT_DP), animatorSearchVisible.getFloatValue()); // [MONIKA]
     }
 
     private void updateStoriesViewAlpha(float alpha) {
@@ -3119,6 +3121,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     @Override
     public View createView(final Context context) {
+        monikaMain = hasMainTabs && !onlySelect && searchString == null && folderId == 0 && communityId == 0 && initialDialogsType == DIALOGS_TYPE_DEFAULT; SEARCH_FIELD_HEIGHT = monikaMain ? 0 : SEARCH_FIELD_HEIGHT_DP; // [MONIKA]
         searching = false;
         searchWas = false;
         wasDrawn = false;
@@ -3361,7 +3364,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         });
         fragmentSearchFieldWatcher.setDoNotCloseAfterFieldEmpty();
 
-        if (initialDialogsType == DIALOGS_TYPE_DEFAULT) {
+        if (initialDialogsType == DIALOGS_TYPE_DEFAULT && !monikaMain) { // [MONIKA] bỏ icon ba chấm ở tab Chat chính
             optionsItem = menu.addItem(4, R.drawable.ic_ab_other);
             optionsItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
             optionsItem.setOnClickListener(v -> {
@@ -7389,6 +7392,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             fragmentSearchField.editText.setSelection(query.length());
         }
     }
+
+    public void searchAndFocus() { search("", true); focusSearch(0); } // [MONIKA] nút Tìm: mở tìm kiếm và bật bàn phím ngay
+    private void focusSearch(int n) { if (fragmentSearchField == null || fragmentView == null || n > 8) return; AndroidUtilities.runOnUIThread(() -> { if (fragmentSearchField == null || !animatorSearchVisible.getValue()) return; android.widget.EditText e = fragmentSearchField.editText; if (e.isShown() && e.getWindowToken() != null && e.requestFocus() && AndroidUtilities.showKeyboard(e)) return; focusSearch(n + 1); }, n == 0 ? 50 : 100); } // [MONIKA]
 
     private void showSearch(boolean show, boolean startFromDownloads, boolean animated) {
         showSearch(show, startFromDownloads, animated, false);
@@ -13707,7 +13713,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
 
         final int maxScrollWithoutSearch = getMaxScrollYOffsetWithoutSearch();
-        final float alphaByScrollOffset = 1f - MathUtils.clamp((-scrollYOffset - maxScrollWithoutSearch) / dp(SEARCH_FIELD_HEIGHT), 0, 1);
+        final float alphaByScrollOffset = SEARCH_FIELD_HEIGHT == 0 ? 0f : 1f - MathUtils.clamp((-scrollYOffset - maxScrollWithoutSearch) / dp(SEARCH_FIELD_HEIGHT), 0, 1); // [MONIKA]
 
         final float actionModeVisible = Math.max(progressToActionMode, animatorActionModeVisible.getFloatValue());
         final float searchFieldVisible = animatorSearchVisible.getFloatValue();
@@ -13792,7 +13798,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private void checkUi_itemSearchVisibility() {
-        final float factor0 = isSupportSearch() ? 1 : 0;
+        final float factor0 = isSupportSearch() && !monikaMain ? 1 : 0; // [MONIKA] không hiện icon tìm kiếm trên thanh trên
         final float factor1 = animatorSearchButtonVisible.getFloatValue();
         final float factor2 = 1f - getRightSlidingProgress();
         final float factor3 = 1f - animatorDoneButtonVisible.getFloatValue();
@@ -13844,7 +13850,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             final int mainTabTop = mainTabBottom - dp(DialogsActivity.MAIN_TABS_HEIGHT);
 
             final int actionBarHeight = actionBar.getMeasuredHeight()
-                + dp(DialogsActivity.SEARCH_FIELD_HEIGHT)
+                + dp(SEARCH_FIELD_HEIGHT) // [MONIKA]
                 + dp(hasStories ? DialogStoriesCell.HEIGHT_IN_DP : 0)
                 + (filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE ? filterTabsView.getMeasuredHeight() : 0)
                 + (topPanelLayout != null && topPanelLayout.getVisibility() == View.VISIBLE ? topPanelLayout.getSumHeightOfAllVisibleChild() : 0)

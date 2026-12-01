@@ -92,10 +92,13 @@ def section(name, offline):
 
 
 # Đổi mọi chữ "Telegram" hiển thị thành "Monigram" (sếp yêu cầu 01/12/2026), TRỪ phần nằm trong URL / tên miền / @tên.
-URL_PROTECT = re.compile(r"(?:https?://[^\s\"'<>)\]]+|[\w.-]*telegram\.(?:org|me|dog)[^\s\"'<>)\]]*|\bt\.me/[^\s\"'<>)\]]*|@\w*[Tt]elegram\w*)")
+URL_PROTECT = re.compile(r"(?:Telegram API|https?://[^\s\"'<>)\]]+|[\w.-]*telegram\.(?:org|me|dog)[^\s\"'<>)\]]*|\bt\.me/[^\s\"'<>)\]]*|@\w*[Tt]elegram\w*)")
 
 
-def rebrand(v):
+PLAN_NAME = {"vi": "Công việc+", "en": "Work+"}  # tên gói trả phí (thay "Premium"), sếp chốt 01/12/2026
+
+
+def rebrand(v, lang="en"):
     saved = []
 
     def keep(m):
@@ -104,11 +107,18 @@ def rebrand(v):
 
     v = URL_PROTECT.sub(keep, v)
     v = v.replace("Telegram", "Monigram").replace("TELEGRAM", "MONIGRAM")
+    v = v.replace("Monigram Premium", PLAN_NAME[lang]).replace("Premium", PLAN_NAME[lang])
     return re.sub("\u0001(\\d+)\u0002", lambda m: saved[int(m.group(1))], v)
 
 
+VI_OVERRIDES = {
+    # dòng Giới thiệu dưới số phiên bản (sếp chốt 01/12/2026), giữ ghi công Telegram API
+    "TelegramVersion": "Monigram cho Android %1$s\nỨng dụng không chính thức, phát triển bởi AowVN, sử dụng Telegram API",
+}
+
+
 def brand(key, v):
-    return rebrand(v)
+    return VI_OVERRIDES.get(key) or rebrand(v, "vi")
 
 
 def esc(v):
@@ -165,8 +175,10 @@ def patch_en():
     out, n = [], 0
     for line in open(path, encoding="utf-8").read().split("\n"):
         m = re.match(r'(\s*<string name="([^"]+)"[^>]*>)(.*)(</string>)(.*)$', line)
-        if m and ("Telegram" in m.group(3) or "TELEGRAM" in m.group(3)) and "MONIKA" not in line and rebrand(m.group(3)) != m.group(3):
-            line = m.group(1) + rebrand(m.group(3)) + m.group(4) + m.group(5) + " <!-- [MONIKA] -->"
+        if m and rebrand(m.group(3)) != m.group(3):
+            line = m.group(1) + rebrand(m.group(3)) + m.group(4) + m.group(5)
+            if "MONIKA" not in line:
+                line += " <!-- [MONIKA] -->"
             n += 1
         out.append(line)
     open(path, "w", encoding="utf-8").write("\n".join(out))
