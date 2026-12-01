@@ -375,7 +375,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabs[INDEX_SETTINGS].setOnClickListener(v -> org.telegram.monika.MonikaTabs.openCompose(this)); // [MONIKA]
         tabs[INDEX_PROFILE].setOnClickListener(v -> org.telegram.monika.MonikaTabs.openBell(this)); // [MONIKA]
         org.telegram.monika.MonikaTabs.bindBellBadge(tabs[INDEX_PROFILE], currentAccount); // [MONIKA]
-        org.telegram.monika.MonikaTabs.bindMenuTab(() -> { selectTab(POSITION_PROFILE, true); viewPager.scrollToPosition(POSITION_PROFILE); }, this::openAccountSelector); // [MONIKA]
+        org.telegram.monika.MonikaTabs.bindMenuTab(() -> { if (viewPager.isManualScrolling() || viewPager.isTouch()) return; selectTab(POSITION_PROFILE, true); viewPager.scrollToPosition(POSITION_PROFILE); }, this::openAccountSelector); // [MONIKA]
         org.telegram.monika.MonikaTabs.bindActivityTab(() -> { selectTab(POSITION_CONTACTS, true); viewPager.scrollToPosition(POSITION_CONTACTS); }); // [MONIKA]
         tabs[INDEX_CALLS].setOnClickListener(v -> { // [MONIKA] nút Tìm: về tab Chat rồi mở ô tìm kiếm
             selectTab(POSITION_CHATS, true);
@@ -1195,6 +1195,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     private boolean accountSwitchHintShown;
 
     private void showAccountChangeHint() {
+        if (true) return; // [MONIKA] tab dưới là chuông, không còn là ảnh đại diện nhấn giữ đổi tài khoản
         if (accountSwitchHintShown) return;
 
         if (accountSwitchHint == null && HintsController.Hint.AccountSwitchHint.show()) {

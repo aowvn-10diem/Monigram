@@ -3192,7 +3192,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
             passcodeItem = menu.addItem(1, R.drawable.outline_header_lock_24);
             passcodeItem.setContentDescription(getString(R.string.AccDescrPasscodeLock));
-            org.telegram.monika.Hooks.onDialogsMenu(this, menu, currentAccount); // [MONIKA] chuông Trung tâm hoạt động
 
             downloadsItem = menu.addItem(3, new ColorDrawable(Color.TRANSPARENT));
             downloadsItem.addView(downloadProgressIcon = new DownloadProgressIcon(currentAccount, context));
@@ -3770,6 +3769,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             });
         }
 
+        if (!onlySelect && searchString == null && folderId == 0 && communityId == 0) switchItem = org.telegram.monika.Hooks.onDialogsMenu(this, menu, currentAccount); // [MONIKA] ảnh đại diện góc phải ngoài cùng (ẩn khi tìm kiếm như switchItem)
         if (allowSwitchAccount && UserConfig.getActivatedAccountsCount() > 1 && (onlySelect || searchString != null || folderId != 0 || communityId != 0)) { // [MONIKA] màn gốc đã có ảnh đại diện góc phải (MonikaAvatarButton)
             switchItem = menu.addItemWithWidth(11, 0, dp(56));
             AvatarDrawable avatarDrawable = new AvatarDrawable();
