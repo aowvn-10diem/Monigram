@@ -4,6 +4,7 @@ import org.telegram.messenger.FileLog;
 import org.telegram.messenger.MessageObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.ActionBarMenu;
+import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.BaseFragment;
 
 import java.util.ArrayList;
@@ -55,13 +56,19 @@ public final class Hooks {
         }
     }
 
-    /** Gắn icon chuông vào thanh trên của danh sách chat và khởi động backfill. */
-    public static void onDialogsMenu(BaseFragment fragment, ActionBarMenu menu, int account) {
+    /** Gắn ảnh đại diện vào góc phải thanh trên của danh sách chat và khởi động backfill (chuông nằm ở thanh dưới). */
+    public static ActionBarMenuItem onDialogsMenu(BaseFragment fragment, ActionBarMenu menu, int account) {
+        ActionBarMenuItem item = null;
         try {
-            ActivityBell.attach(fragment, menu, account);
+            item = MonikaAvatarButton.attach(fragment, menu, account);
+        } catch (Throwable e) {
+            FileLog.e(e);
+        }
+        try {
             Backfill.start(account, 0);
         } catch (Throwable e) {
             FileLog.e(e);
         }
+        return item;
     }
 }

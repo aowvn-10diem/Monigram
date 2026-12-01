@@ -1676,9 +1676,9 @@ public class Theme {
             if (isDark != UNKNOWN) {
                 return isDark == DARK;
             }
-            if ("Dark Blue".equals(name) || "Night".equals(name)) {
+            if ("Dark Blue".equals(name) || "Night".equals(name) || MonikaThemes.NIGHT.equals(name)) { // [MONIKA]
                 isDark = DARK;
-            } else if ("Blue".equals(name) || "Arctic Blue".equals(name) || "Day".equals(name)) {
+            } else if ("Blue".equals(name) || "Arctic Blue".equals(name) || "Day".equals(name) || MonikaThemes.DAY.equals(name)) { // [MONIKA]
                 isDark = LIGHT;
             }
             if (isDark == UNKNOWN) {
@@ -4025,6 +4025,8 @@ public class Theme {
         sortAccents(themeInfo);
         themes.add(themeInfo);
         themesDict.put("Dark Blue", currentNightTheme = themeInfo);
+        ThemeInfo[] monikaThemes = MonikaThemes.install(themes, themesDict); // [MONIKA] theme Ocean sáng/tối
+        currentDayTheme = defaultTheme = monikaThemes[0]; currentNightTheme = monikaThemes[1]; // [MONIKA]
 
         themeInfo = new ThemeInfo();
         themeInfo.name = "Arctic Blue";

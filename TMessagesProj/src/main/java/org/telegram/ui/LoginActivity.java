@@ -794,6 +794,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         proxyButtonView.setAlpha(0f);
         proxyButtonView.setVisibility(View.GONE);
         sizeNotifierFrameLayout.addView(proxyButtonView, LayoutHelper.createFrame(32, 32, Gravity.RIGHT | Gravity.TOP, 16, 16, 16, 16));
+        if (activityMode == MODE_LOGIN) org.telegram.monika.MonikaLangChip.attach(sizeNotifierFrameLayout, 60, 18, () -> presentFragment(newAccount ? new LoginActivity(currentAccount) : new LoginActivity(), true)); // [MONIKA] nút VI/EN
         updateProxyButton(false, true);
 
         radialProgressView = new RadialProgressView(context);
@@ -827,6 +828,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             }
             if (currentViewNum == a) {
                 backButtonView.setVisibility(v.needBackButton() || newAccount || activityMode == MODE_CHANGE_PHONE_NUMBER ? View.VISIBLE : View.GONE);
+                org.telegram.monika.MonikaLangChip.setVisible(a == VIEW_PHONE_INPUT); // [MONIKA]
                 v.setVisibility(View.VISIBLE);
                 v.onShow();
 
@@ -1528,6 +1530,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
     }
 
     public void setPage(@ViewNumber int page, boolean animated, Bundle params, boolean back) {
+        org.telegram.monika.MonikaLangChip.setVisible(page == VIEW_PHONE_INPUT); // [MONIKA] nút VI/EN chỉ ở bước nhập số
         boolean needFloatingButton = page == VIEW_PHONE_INPUT || page == VIEW_REGISTER || page == VIEW_PASSWORD ||
                 page == VIEW_NEW_PASSWORD_STAGE_1 || page == VIEW_NEW_PASSWORD_STAGE_2 || page == VIEW_ADD_EMAIL || page == VIEW_CODE_PHRASE || page == VIEW_CODE_WORD;
         if (page == currentViewNum) {

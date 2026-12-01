@@ -108,6 +108,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     private static final int INDEX_PROFILE = 4;
 
     private static int indexToPosition(int index) {
+        if (index == INDEX_SETTINGS || index == INDEX_CALLS || index == INDEX_PROFILE) return -1; // [MONIKA] Soạn/Tìm/Thông báo là nút hành động, không phải trang; trang Hồ sơ (Menu) mở bằng ảnh đại diện góc phải
         return index > 2 ? index - 1 : index;
     }
 
@@ -295,6 +296,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     }
 
     private void checkContactsTabBadge() {
+        if (true) return; // [MONIKA] tab này giờ là Hoạt động, không hiện dấu "!" xin quyền danh bạ
         if (tabsView != null && tabs[INDEX_CONTACTS] != null) {
             final boolean hasPermission = Build.VERSION.SDK_INT >= 23 && ContactsController.hasContactsPermission();
             if (hasPermission) {
@@ -328,19 +330,22 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         tabs = new GlassTabView[5];
         tabs[INDEX_CHATS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CHATS, R.string.MainTabsChats);
-        tabs[INDEX_CONTACTS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CONTACTS, R.string.MainTabsContacts);
-        tabs[INDEX_SETTINGS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings);
-        tabs[INDEX_CALLS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CALLS, R.string.MainTabsCalls);
-        tabs[INDEX_PROFILE] = GlassTabView.createAvatar(context, resourceProvider, currentAccount, R.string.MainTabsProfile);
+        tabs[INDEX_CONTACTS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CHECKLIST, R.string.MainTabsContacts); // [MONIKA] tab Hoạt động thay Danh bạ
+        tabs[INDEX_CONTACTS].setLabel(org.telegram.monika.MonikaActivityFragment.tabLabel()); // [MONIKA]
+        tabs[INDEX_SETTINGS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.COMPOSE, R.string.Settings); // [MONIKA] nút Soạn
+        tabs[INDEX_SETTINGS].setLabel(org.telegram.monika.MonikaTabs.label("compose")); // [MONIKA]
+        tabs[INDEX_CALLS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.SEARCH, R.string.MainTabsCalls); // [MONIKA] nút Tìm
+        tabs[INDEX_CALLS].setLabel(org.telegram.monika.MonikaTabs.label("search")); // [MONIKA]
+        tabs[INDEX_PROFILE] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.NOTIFY, R.string.MainTabsProfile); // [MONIKA] nút Thông báo (chuông) thay ảnh đại diện
         tabs[INDEX_CHATS].setOnLongClickListener(this::openFoldersSelector);
-        tabs[INDEX_CONTACTS].setOnLongClickListener(this::openContactsSelector);
-        tabs[INDEX_CALLS].setOnLongClickListener(this::openCallsSelector);
-        tabs[INDEX_PROFILE].setOnLongClickListener(this::openAccountSelector);
+        // [MONIKA] tab Hoạt động không có menu nhấn giữ của Danh bạ
+        tabs[INDEX_PROFILE].setLabel(org.telegram.monika.MonikaTabs.label("bell")); // [MONIKA]
 
         tabsView.addTabToIgnoreClick(tabs[INDEX_CHATS]);
         tabsView.addTabToIgnoreClick(tabs[INDEX_CONTACTS]);
         tabsView.addTabToIgnoreClick(tabs[INDEX_PROFILE]);
         tabsView.addTabToIgnoreClick(tabs[INDEX_CALLS]);
+        tabsView.addTabToIgnoreClick(tabs[INDEX_SETTINGS]); // [MONIKA] nút Soạn tự xử lý click
 
         for (int index = 0; index < tabs.length; index++) {
             final GlassTabView view = tabs[index];
@@ -367,6 +372,16 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             tabsView.setViewVisible(view, true, false);
         }
         checkUi_callTabVisible(getUserConfig().showCallsTab, false);
+        tabs[INDEX_SETTINGS].setOnClickListener(v -> org.telegram.monika.MonikaTabs.openCompose(this)); // [MONIKA]
+        tabs[INDEX_PROFILE].setOnClickListener(v -> org.telegram.monika.MonikaTabs.openBell(this)); // [MONIKA]
+        org.telegram.monika.MonikaTabs.bindBellBadge(tabs[INDEX_PROFILE], currentAccount); // [MONIKA]
+        org.telegram.monika.MonikaTabs.bindMenuTab(() -> { if (viewPager.isManualScrolling() || viewPager.isTouch()) return; selectTab(POSITION_PROFILE, true); viewPager.scrollToPosition(POSITION_PROFILE); }, this::openAccountSelector); // [MONIKA]
+        org.telegram.monika.MonikaTabs.bindActivityTab(() -> { selectTab(POSITION_CONTACTS, true); viewPager.scrollToPosition(POSITION_CONTACTS); }); // [MONIKA]
+        tabs[INDEX_CALLS].setOnClickListener(v -> { // [MONIKA] nút Tìm: về tab Chat rồi mở ô tìm kiếm
+            selectTab(POSITION_CHATS, true);
+            viewPager.scrollToPosition(POSITION_CHATS);
+            org.telegram.monika.MonikaTabs.openSearch(dialogsActivity);
+        });
 
         selectTab(viewPager.getCurrentPosition(), false);
 
@@ -427,6 +442,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         } else {
             tabs[INDEX_CHATS].setCounter(null, false, animated);
         }
+        final int pending = org.telegram.monika.MonikaActivityFragment.countPending(currentAccount); // [MONIKA] huy hiệu số việc cần bạn
+        tabs[INDEX_CONTACTS].setCounter(pending > 0 ? String.valueOf(pending) : null, false, animated); // [MONIKA]
     }
 
     public boolean openContactsSelector(View anchor) {
@@ -827,10 +844,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     protected BaseFragment createBaseFragmentAt(int position) {
         if (position == POSITION_CONTACTS) {
             Bundle args = new Bundle();
-            args.putBoolean("needPhonebook", true);
-            args.putBoolean("needFinishFragment", false);
             args.putBoolean("hasMainTabs", true);
-            return new ContactsActivity(args);
+            return new org.telegram.monika.MonikaActivityFragment(args); // [MONIKA] trang Hoạt động thay Danh bạ
         } else if (position == POSITION_CALLS_OR_SETTINGS) {
             if (getUserConfig().showCallsTab) {
                 Bundle args = new Bundle();
@@ -914,6 +929,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     }
 
     private boolean canScrollInternal(MotionEvent ev, boolean forward) {
+        if (forward ? viewPager.getCurrentPosition() == POSITION_CONTACTS : viewPager.getCurrentPosition() == POSITION_PROFILE) return false; // [MONIKA] trang giữa Cài đặt/Cuộc gọi không còn tab, chặn vuốt vào
         final BaseFragment fragment = getCurrentVisibleFragment();
         if (fragment instanceof TabFragmentDelegate) {
             final TabFragmentDelegate delegate = (TabFragmentDelegate) fragment;
@@ -1024,9 +1040,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                 dropFragmentAtPosition(POSITION_CALLS_OR_SETTINGS);
             }
         } else if (id == NotificationCenter.mainUserInfoChanged) {
-            if (tabs != null && tabs[INDEX_PROFILE] != null) {
-                tabs[INDEX_PROFILE].updateUserAvatar(currentAccount);
-            }
+            // [MONIKA] ảnh đại diện nằm ở thanh trên (MonikaAvatarButton tự cập nhật), tab dưới không còn là avatar
         } else if (id == NotificationCenter.contactsPermissionBadgeCheck) {
             checkContactsTabBadge();
         }
@@ -1055,6 +1069,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
     @Override
     public void onFragmentDestroy() {
+        org.telegram.monika.MonikaTabs.bindActivityTab(null); // [MONIKA]
+        org.telegram.monika.MonikaTabs.unbindAll(); // [MONIKA]
         Bulletin.removeDelegate(this);
         Bulletin.removeDelegate(contentView);
 
@@ -1109,6 +1125,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     }
 
     private void checkUi_callTabVisible(boolean callTabsVisible, boolean animated) {
+        if (true) return; // [MONIKA] 2 slot này giờ là Soạn/Tìm, luôn hiện
         if (tabsView != null) {
             tabsView.setViewVisible(tabs[INDEX_SETTINGS], !callTabsVisible, animated);
             tabsView.setViewVisible(tabs[INDEX_CALLS], callTabsVisible, animated);
@@ -1178,6 +1195,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     private boolean accountSwitchHintShown;
 
     private void showAccountChangeHint() {
+        if (true) return; // [MONIKA] tab dưới là chuông, không còn là ảnh đại diện nhấn giữ đổi tài khoản
         if (accountSwitchHintShown) return;
 
         if (accountSwitchHint == null && HintsController.Hint.AccountSwitchHint.show()) {

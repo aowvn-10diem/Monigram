@@ -1562,10 +1562,10 @@ public class SharedConfig {
     public static void checkSaveToGalleryFiles() {
         Utilities.globalQueue.postRunnable(() -> {
             try {
-                File telegramPath = new File(Environment.getExternalStorageDirectory(), "Telegram");
-                File imagePath = new File(telegramPath, "Telegram Images");
+                File telegramPath = new File(Environment.getExternalStorageDirectory(), "Monigram"); // [MONIKA] cùng tên thư mục với ImageLoader
+                File imagePath = new File(telegramPath, "Monigram Images"); // [MONIKA]
                 imagePath.mkdir();
-                File videoPath = new File(telegramPath, "Telegram Video");
+                File videoPath = new File(telegramPath, "Monigram Video"); // [MONIKA]
                 videoPath.mkdir();
 
                 if (!BuildVars.NO_SCOPED_STORAGE) {

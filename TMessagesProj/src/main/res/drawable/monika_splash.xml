@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [MONIKA] icon splash Android 12+: chữ M trắng trên vòng gradient Ocean. Thay logo: sửa file này (hướng dẫn trong monika/SPLASH.md). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+  <path
+      android:pathData="M144,144m-92,0a92,92 0,1 1,184 0a92,92 0,1 1,-184 0">
+    <aapt:attr name="android:fillColor">
+      <gradient
+          android:startX="64"
+          android:startY="56"
+          android:endX="224"
+          android:endY="232"
+          android:type="linear">
+        <item android:offset="0" android:color="#0758C8" />
+        <item android:offset="0.5" android:color="#079CB3" />
+        <item android:offset="1" android:color="#12BA7A" />
+      </gradient>
+    </aapt:attr>
+  </path>
+  <group
+      android:pivotX="646.5"
+      android:pivotY="627"
+      android:scaleX="0.125"
+      android:scaleY="0.125"
+      android:translateX="-502.5"
+      android:translateY="-483">
+    <path
+        android:pathData="M220,358H398Q407,358 412,366L599,648L763,370Q769,360 780,356L1073,268L969,533V986H799V607L596,871L392,607V986H221Z M756,453L1023,314L836,488L830,465Z"
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd" />
+  </group>
+</vector>

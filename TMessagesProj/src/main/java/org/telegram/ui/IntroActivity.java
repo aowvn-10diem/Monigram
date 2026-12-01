@@ -157,7 +157,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
         logoDrawable = context.getResources().getDrawable(R.drawable.telegram_logo).mutate();
         logoDrawable.setBounds(0, dp(8.666f), dp(115), dp(35));
         SpannableStringBuilder ssb = new SpannableStringBuilder(LocaleController.getString(R.string.Page1Title));
-        ssb.setSpan(new ImageSpan(logoDrawable), 0, ssb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        // [MONIKA] tiêu đề trang 1 là chữ Monigram, không dùng logo ảnh Telegram
         titles[0] = ssb;
 
 
@@ -219,8 +219,8 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
             DialogsActivity.switchingTheme = true;
 
             // TODO: Generify this part, currently it's a clone of another theme switch toggle
-            String dayThemeName = "Blue";
-            String nightThemeName = "Night";
+            String dayThemeName = org.telegram.ui.ActionBar.MonikaThemes.DAY; // [MONIKA]
+            String nightThemeName = org.telegram.ui.ActionBar.MonikaThemes.NIGHT; // [MONIKA]
 
             Theme.ThemeInfo themeInfo;
             boolean toDark;
@@ -424,6 +424,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
         });
 
         frameContainerView.addView(themeFrameLayout, LayoutHelper.createFrame(64, 64, Gravity.TOP | Gravity.RIGHT, 0, themeMargin, themeMargin, 0));
+        org.telegram.monika.MonikaLangChip.attach(frameContainerView, themeMargin + 64, themeMargin + 18, () -> { destroyed = true; presentFragment(new IntroActivity(), true); }); // [MONIKA] nút VI/EN
 
         fragmentView = scrollView;
 
@@ -507,7 +508,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
             return;
         }
         TLRPC.TL_langpack_getStrings req = new TLRPC.TL_langpack_getStrings();
-        if (systemInfo != currentLocaleInfo) {
+        if (!systemInfo.shortName.equals(currentLocaleInfo.shortName)) { // [MONIKA] so theo mã ngôn ngữ vì gói vi nhúng sẵn là đối tượng khác gói vi từ máy chủ
             req.lang_code = systemInfo.getLangCode();
             localeInfo = systemInfo;
         } else {
@@ -796,6 +797,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
             loadTexture(v -> {
                 Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
                 paint.setColor(ThemeColors.TELEGRAM_COLOR); // It's logo color, it should not be colored by the theme
+                paint.setShader(new android.graphics.LinearGradient(0, 0, dp(ICON_HEIGHT_DP), dp(ICON_HEIGHT_DP), new int[]{0xFF0758C8, 0xFF079CB3, 0xFF12BA7A}, null, android.graphics.Shader.TileMode.CLAMP)); // [MONIKA] nền gradient Ocean
                 int size = dp(ICON_HEIGHT_DP);
                 Bitmap bm = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
                 Canvas c = new Canvas(bm);

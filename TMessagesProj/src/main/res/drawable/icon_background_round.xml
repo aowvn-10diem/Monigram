@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- [MONIKA] như icon_background.xml: không còn lớp icon_background_clip_round (viền trắng) -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@drawable/icon_background_sa" />
-    <item android:drawable="@mipmap/icon_background_clip_round" />
 </layer-list>

@@ -1225,6 +1225,12 @@ public class LocaleController {
             if (!file.exists()) {
                 return new HashMap<>();
             }
+            if (!preserveEscapes) {
+                HashMap<String, String> fast = org.telegram.monika.MonikaLocale.fastLoad(file); // [MONIKA] bản đệm nhị phân, bỏ phân tích XML
+                if (fast != null) {
+                    return fast;
+                }
+            }
             stringMap = new HashMap<>(10_000);
             XmlPullParser parser = Xml.newPullParser();
             //AndroidUtilities.copyFile(file, new File(ApplicationLoader.applicationContext.getExternalFilesDir(null), "locale10.xml"));
@@ -1272,6 +1278,10 @@ public class LocaleController {
                     attrName = null;
                 }
                 eventType = parser.next();
+            }
+            if (!preserveEscapes) {
+                org.telegram.monika.MonikaLocale.rebrandAll(file, stringMap); // [MONIKA] đổi Telegram -> Monigram cho gói từ máy chủ
+                org.telegram.monika.MonikaLocale.fastSave(file, stringMap); // [MONIKA]
             }
             return stringMap;
         } catch (Exception e) {

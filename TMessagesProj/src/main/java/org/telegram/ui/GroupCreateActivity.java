@@ -387,14 +387,14 @@ public class GroupCreateActivity extends BaseFragment implements NotificationCen
                 }
 
                 measureChildWithMargins(actionBar, widthMeasureSpec, 0, heightMeasureSpec, 0);
-                ((MarginLayoutParams) emptyView.getLayoutParams()).topMargin = actionBar.getMeasuredHeight() + dp(DialogsActivity.SEARCH_FIELD_HEIGHT);
+                ((MarginLayoutParams) emptyView.getLayoutParams()).topMargin = actionBar.getMeasuredHeight() + dp(DialogsActivity.SEARCH_FIELD_HEIGHT_DP); // [MONIKA]
                 ((MarginLayoutParams) headerShadowView.getLayoutParams()).topMargin = actionBar.getMeasuredHeight();
                 ((MarginLayoutParams) searchField.getLayoutParams()).topMargin = actionBar.getMeasuredHeight();
                 ((MarginLayoutParams) spansContainer.getLayoutParams()).topMargin = actionBar.getMeasuredHeight();
                 spansContainer.getLayoutParams().height = maxSize;
 
                 MarginLayoutParams lp = (MarginLayoutParams) actionBarBackgroundView.getLayoutParams();
-                lp.height = actionBar.getMeasuredHeight() + dp(DialogsActivity.SEARCH_FIELD_HEIGHT + 5) + maxSize;
+                lp.height = actionBar.getMeasuredHeight() + dp(DialogsActivity.SEARCH_FIELD_HEIGHT_DP + 5) + maxSize; // [MONIKA]
 
                 checkUi_listViewPadding();
                 super.onMeasure(widthMeasureSpec, heightMeasureSpec);
@@ -737,7 +737,7 @@ public class GroupCreateActivity extends BaseFragment implements NotificationCen
             @Override
             protected void dispatchDraw(@NonNull Canvas canvas) {
                 super.dispatchDraw(canvas);
-                final int searchH = dp(DialogsActivity.SEARCH_FIELD_HEIGHT) + (int) (animatorSelectorContainerHeight.getFactor());
+                final int searchH = dp(DialogsActivity.SEARCH_FIELD_HEIGHT_DP) + (int) (animatorSelectorContainerHeight.getFactor()); // [MONIKA]
 
                 paint.setColor(getThemedColor(Theme.key_actionBarDefault));
                 rectTmp.set(0, 0, getMeasuredWidth(), actionBar.getMeasuredHeight() + searchH);
@@ -1800,7 +1800,7 @@ public class GroupCreateActivity extends BaseFragment implements NotificationCen
 
         listView.setPadding(
                 0,
-                dp(ADDITIONAL_LIST_HEIGHT_DP + DialogsActivity.SEARCH_FIELD_HEIGHT) + actionBar.getMeasuredHeight() + ((int) animatorSelectorContainerHeight.getFactor()),
+                dp(ADDITIONAL_LIST_HEIGHT_DP + DialogsActivity.SEARCH_FIELD_HEIGHT_DP) + actionBar.getMeasuredHeight() + ((int) animatorSelectorContainerHeight.getFactor()), // [MONIKA]
                 0,
                 dp(ADDITIONAL_LIST_HEIGHT_DP) + navigationBarHeight + buttonsH);
         emptyView.setPadding(0, 0, 0, navigationBarHeight);
@@ -1811,7 +1811,7 @@ public class GroupCreateActivity extends BaseFragment implements NotificationCen
     }
 
     private void checkUi_headerShadowY() {
-        headerShadowView.setTranslationY(dp(DialogsActivity.SEARCH_FIELD_HEIGHT) + animatorSelectorContainerHeight.getFactor());
+        headerShadowView.setTranslationY(dp(DialogsActivity.SEARCH_FIELD_HEIGHT_DP) + animatorSelectorContainerHeight.getFactor()); // [MONIKA]
     }
 
     private void checkUi_bottomButtons() {
@@ -1842,7 +1842,7 @@ public class GroupCreateActivity extends BaseFragment implements NotificationCen
 
         tmpClipRect.set(
             0,
-            dp(ADDITIONAL_LIST_HEIGHT_DP + DialogsActivity.SEARCH_FIELD_HEIGHT) + actionBar.getMeasuredHeight() + (int) (animatorSelectorContainerHeight.getFactor()),
+            dp(ADDITIONAL_LIST_HEIGHT_DP + DialogsActivity.SEARCH_FIELD_HEIGHT_DP) + actionBar.getMeasuredHeight() + (int) (animatorSelectorContainerHeight.getFactor()), // [MONIKA]
             listView.getMeasuredWidth(),
             listView.getMeasuredHeight() - dp(ADDITIONAL_LIST_HEIGHT_DP) - buttonsH);
         listView.setClipBounds(tmpClipRect);
@@ -1872,7 +1872,7 @@ public class GroupCreateActivity extends BaseFragment implements NotificationCen
         }
 
         final int additionalList = dp(48);
-        final int additionalSearch = dp(DialogsActivity.SEARCH_FIELD_HEIGHT) + maxSize;
+        final int additionalSearch = dp(DialogsActivity.SEARCH_FIELD_HEIGHT_DP) + maxSize; // [MONIKA]
 
         iBlur3PositionActionBar.set(0, 0, fragmentView.getMeasuredWidth(), actionBar.getMeasuredHeight() + additionalSearch);
         iBlur3PositionActionBar.inset(0, -additionalList);
