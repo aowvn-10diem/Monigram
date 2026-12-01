@@ -600,6 +600,7 @@ public class SharedConfig {
             mapPreviewType = preferences.getInt("mapPreviewType", 2);
             searchEngineType = preferences.getInt("searchEngineType", 0);
             raiseToListen = preferences.getBoolean("raise_to_listen", true);
+            chatBubbles = preferences.getBoolean("monika_chatBubbles", false) && Build.VERSION.SDK_INT >= 30; // [MONIKA] công tắc bong bóng, mặc định tắt
             raiseToSpeak = preferences.getBoolean("raise_to_speak", false);
             nextMediaTap = preferences.getBoolean("next_media_on_tap", true);
             recordViaSco = preferences.getBoolean("record_via_sco", false);
