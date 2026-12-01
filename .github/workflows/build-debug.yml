@@ -1,0 +1,77 @@
+name: Build debug APK
+
+on:
+  push:
+    branches: [ "claude/**", main, master ]
+  workflow_dispatch:
+
+concurrency:
+  group: build-debug-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install SDK 36 + NDK 27.2.12479018 + CMake
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Cache native build
+        uses: actions/cache@v4
+        with:
+          path: TMessagesProj/.cxx
+          key: cxx-${{ runner.os }}-${{ hashFiles('TMessagesProj/jni/CMakeLists.txt', 'TMessagesProj/build.gradle') }}
+
+      - name: Inject api_id / api_hash (not committed)
+        env:
+          MONIKA_API_ID: ${{ secrets.MONIKA_API_ID }}
+          MONIKA_API_HASH: ${{ secrets.MONIKA_API_HASH }}
+        run: |
+          set -e
+          test -n "$MONIKA_API_ID" -a -n "$MONIKA_API_HASH" || { echo "::error::Missing MONIKA_API_ID / MONIKA_API_HASH secrets"; exit 1; }
+          F=TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
+          sed -i -E "s/(public static int APP_ID = )[0-9]+;/\1${MONIKA_API_ID};/" $F
+          sed -i -E "s/(public static String APP_HASH = \")[0-9a-f]+(\";)/\1${MONIKA_API_HASH}\2/" $F
+          grep -c "APP_ID = ${MONIKA_API_ID};" $F
+
+      - name: Adapt dummy google-services.json to new applicationId
+        run: sed -i 's/org\.telegram\.messenger/vn.aowvn.monikagram/g' TMessagesProj_App/google-services.json
+
+      - name: Assemble debug (arm64 + armv7)
+        run: ./gradlew :TMessagesProj_App:assembleAfatDebug -PciAbis=arm64-v8a,armeabi-v7a --no-daemon --stacktrace
+
+      - name: Collect + verify APK
+        run: |
+          set -e
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          APK=TMessagesProj_App/build/outputs/apk/afat/debug/app.apk
+          test -f "$APK" || { find . -name '*.apk' -size +5M; exit 1; }
+          mkdir -p out
+          cp "$APK" out/monikagram-debug.apk
+          "$BT/apksigner" verify --verbose out/monikagram-debug.apk | head -5
+          "$BT/aapt2" dump badging out/monikagram-debug.apk | grep -iE "^package|targetSdk|native-code|testOnly|debuggable" || true
+          "$BT/aapt2" dump xmltree --file AndroidManifest.xml out/monikagram-debug.apk | grep -ic testOnly || true
+          unzip -l out/monikagram-debug.apk | grep -E 'lib/(armeabi-v7a|arm64-v8a)/libtmessages' || true
+          sha256sum out/monikagram-debug.apk
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: monikagram-debug-apk
+          path: out/*.apk
+          if-no-files-found: error
+          retention-days: 14
