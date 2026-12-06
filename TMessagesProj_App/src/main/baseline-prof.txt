@@ -1,0 +1,61 @@
+# Baseline profile viết tay cho Monigram (không sinh từ thiết bị).
+# Ý tưởng: biên dịch trước (AOT) các gói nóng trên đường khởi động và đường cuộn danh sách chat,
+# thay vì để ART chạy thông dịch/JIT lúc mở app. Ý tưởng học từ cách Nekogram dùng baseline profile;
+# nội dung tự viết theo cấu trúc package của Monigram (không chép file profile của họ).
+# Cờ: H = hot, S = startup, P = sau khởi động. Wildcard theo cú pháp profgen của AGP.
+# Gói quá rộng làm APK/odex phình và cài lâu hơn, nên chỉ liệt kê những gói thật sự nằm trên đường nóng.
+
+# Khởi động: Application, Activity chính, kết nối, DB, tải ảnh, cấu hình
+HSPLorg/telegram/messenger/ApplicationLoader;->**(**)**
+HSPLorg/telegram/messenger/AndroidUtilities;->**(**)**
+HSPLorg/telegram/messenger/SharedConfig;->**(**)**
+HSPLorg/telegram/messenger/LocaleController;->**(**)**
+HSPLorg/telegram/messenger/LiteMode;->**(**)**
+HSPLorg/telegram/messenger/UserConfig;->**(**)**
+HSPLorg/telegram/messenger/NotificationCenter;->**(**)**
+HSPLorg/telegram/messenger/DispatchQueue*;->**(**)**
+HSPLorg/telegram/messenger/Utilities;->**(**)**
+HSPLorg/telegram/messenger/FileLog;->**(**)**
+HSPLorg/telegram/messenger/Emoji*;->**(**)**
+HSPLorg/telegram/messenger/ImageLoader*;->**(**)**
+HSPLorg/telegram/messenger/ImageReceiver*;->**(**)**
+HSPLorg/telegram/messenger/MessagesController;->**(**)**
+HSPLorg/telegram/messenger/MessagesStorage*;->**(**)**
+HSPLorg/telegram/messenger/MessageObject*;->**(**)**
+HSPLorg/telegram/messenger/ContactsController;->**(**)**
+HSPLorg/telegram/messenger/NotificationsController*;->**(**)**
+HSPLorg/telegram/messenger/FileLoader*;->**(**)**
+HSPLorg/telegram/messenger/FileLoadOperation*;->**(**)**
+HSPLorg/telegram/messenger/MediaDataController*;->**(**)**
+HSPLorg/telegram/messenger/Image*;->**(**)**
+HSPLorg/telegram/messenger/Theme*;->**(**)**
+HSPLorg/telegram/tgnet/**;->**(**)**
+HSPLorg/telegram/SQLite/**;->**(**)**
+
+# Giao diện danh sách chat và thanh dưới
+HSPLorg/telegram/ui/LaunchActivity*;->**(**)**
+HSPLorg/telegram/ui/DialogsActivity*;->**(**)**
+HSPLorg/telegram/ui/MainTabsActivity*;->**(**)**
+HSPLorg/telegram/ui/ActionBar/**;->**(**)**
+HSPLorg/telegram/ui/Cells/DialogCell*;->**(**)**
+HSPLorg/telegram/ui/Cells/ChatMessageCell*;->**(**)**
+HSPLorg/telegram/ui/Cells/BaseCell*;->**(**)**
+HSPLorg/telegram/ui/Cells/TextCell*;->**(**)**
+HSPLorg/telegram/ui/Components/RecyclerListView*;->**(**)**
+HSPLorg/telegram/ui/Components/LayoutHelper;->**(**)**
+HSPLorg/telegram/ui/Components/CubicBezierInterpolator;->**(**)**
+HSPLorg/telegram/ui/Components/AvatarDrawable;->**(**)**
+HSPLorg/telegram/ui/Components/BackupImageView;->**(**)**
+HSPLorg/telegram/ui/Components/ViewPagerFixed*;->**(**)**
+HSPLorg/telegram/ui/Components/EmptyTextProgressView;->**(**)**
+HSPLorg/telegram/ui/Components/FlickerLoadingView;->**(**)**
+HSPLorg/telegram/ui/Components/glass/**;->**(**)**
+
+# Màn chat (cuộn tin nhắn) và nhập tin
+HSPLorg/telegram/ui/ChatActivity*;->**(**)**
+HSPLorg/telegram/ui/Components/ChatActivityEnterView*;->**(**)**
+HSPLorg/telegram/ui/Components/ChatListItemAnimator*;->**(**)**
+HSPLorg/telegram/ui/Components/ChatGreetingsView;->**(**)**
+
+# Code riêng Monigram
+HSPLorg/telegram/monika/**;->**(**)**

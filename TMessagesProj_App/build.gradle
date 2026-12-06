@@ -19,6 +19,8 @@ dependencies {
     implementation project(':TMessagesProj')
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
     implementation files('../TMessagesProj/libs/libgsaverification-client.aar')
+    // [MONIKA] profileinstaller: áp baseline-prof.txt lúc cài (Android 6-8 và cài ngoài Play cần cái này)
+    implementation 'androidx.profileinstaller:profileinstaller:1.4.1'
 }
 
 android {

@@ -9,7 +9,7 @@ Cú pháp: `@hook <đường dẫn> <số marker tối thiểu>` rồi mô tả 
 ## Danh sách
 
 @hook TMessagesProj/src/main/res/values/strings.xml 627       # AppName/AppNameBeta + 27 chuỗi tiếng Anh nói về chính app (đổi Telegram -> Monigram, sinh bởi scripts/fetch-vi-langpack.py --patch-en)
-@hook TMessagesProj_App/build.gradle 1                       # afat abiFilters đọc property ciAbis (CI chỉ build arm64+armv7)
+@hook TMessagesProj_App/build.gradle 2                       # afat abiFilters đọc property ciAbis (CI chỉ build arm64+armv7); thêm profileinstaller cho baseline profile
 @hook gradle.properties 1                                    # APP_PACKAGE = vn.aowvn.monikagram
 @hook TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java 4        # loadConfig: chatBubbles đọc từ prefs monika_chatBubbles (mặc định tắt)
 @hook TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java 5    # constructor: chọn ngôn ngữ ban đầu (Việt / Anh theo quốc gia) qua MonikaLocale
@@ -48,6 +48,7 @@ Cú pháp: `@hook <đường dẫn> <số marker tối thiểu>` rồi mô tả 
 - `org/telegram/monika/MonikaTabs.java`: nhãn + hành động nút Soạn/Tìm.
 - `org/telegram/monika/MonikaAvatarButton.java`: ảnh đại diện góc phải thanh trên (bấm mở Menu, nhấn giữ đổi tài khoản); chuông thông báo nằm ở thanh dưới (MonikaTabs.bindBellBadge).
 - `org/telegram/monika/MonikaPerf.java`: mặc định Lite Mode ít hiệu ứng nặng. `MonikaLocale` có bản đệm nhị phân cho gói tiếng Việt và đổi Telegram→Monigram cho gói tải từ máy chủ.
+- `TMessagesProj_App/src/main/baseline-prof.txt`: baseline profile viết tay (AOT trước các gói nóng khi khởi động/cuộn chat). Nếu đổi package của lớp nóng thì cập nhật file này; CI release báo lỗi nếu APK thiếu `assets/dexopt/baseline.prof`.
 - `.github/workflows/build-release.yml`: build bản release (R8) arm64; chạy tay hoặc khi thông điệp commit chứa chuỗi kích hoạt trong file. Logo splash: xem `monika/SPLASH.md`.
 - `scripts/fetch-vi-langpack.py`: nay đổi MỌI chữ Telegram→Monigram (trừ URL/@tên) cho cả tiếng Anh (`--patch-en`) và gói Việt.
 - `org/telegram/monika/MonikaActivityFragment.java`: màn Hoạt động (chat có tin tag/reply bạn chưa đọc, dựa cờ unread_mentions_count).
