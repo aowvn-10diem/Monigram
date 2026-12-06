@@ -76,6 +76,8 @@ jobs:
           "$BT/aapt2" dump badging out/monikagram-release.apk | grep -iE "^package|targetSdk|native-code|testOnly|debuggable" || true
           "$BT/aapt2" dump xmltree --file AndroidManifest.xml out/monikagram-release.apk | grep -ic testOnly || true
           unzip -l out/monikagram-release.apk | grep -E 'lib/(armeabi-v7a|arm64-v8a)/libtmessages' || true
+          # baseline profile phải nằm trong APK (assets/dexopt/baseline.prof), thiếu thì báo lỗi
+          unzip -l out/monikagram-release.apk | grep -E 'assets/dexopt/baseline\.prof' || { echo "::error::Thiếu baseline.prof trong APK"; exit 1; }
           sha256sum out/monikagram-release.apk
           ls -l out
 
